@@ -1,4 +1,4 @@
-﻿{
+{
   "version": 1,
   "falloutVersion": "2026.1.0-preview.42",
   "targets": [
@@ -15,7 +15,8 @@
       "triggeredBy": [],
       "triggers": [
         "Publish"
-      ]
+      ],
+      "status": "running"
     },
     {
       "name": "Publish",
@@ -28,7 +29,8 @@
       "triggeredBy": [
         "Test"
       ],
-      "triggers": []
+      "triggers": [],
+      "status": null
     },
     {
       "name": "Restore",
@@ -39,7 +41,8 @@
       "dependsOn": [],
       "after": [],
       "triggeredBy": [],
-      "triggers": []
+      "triggers": [],
+      "status": "succeeded"
     },
     {
       "name": "Test",
@@ -54,7 +57,8 @@
         "Restore"
       ],
       "triggeredBy": [],
-      "triggers": []
+      "triggers": [],
+      "status": "queued"
     }
   ]
 }
