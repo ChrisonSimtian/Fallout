@@ -24,7 +24,7 @@ public class ArgumentsFromParametersFileAttribute : BuildExtensionAttributeBase,
 
     public void OnBuildCreated(IReadOnlyCollection<ExecutableTarget> executableTargets)
     {
-        if (!Constants.GetFalloutDirectory(Build.RootDirectory).DirectoryExists())
+        if (!FalloutPaths.GetFalloutDirectory(Build.RootDirectory).DirectoryExists())
         {
             return;
         }
@@ -55,11 +55,11 @@ public class ArgumentsFromParametersFileAttribute : BuildExtensionAttributeBase,
         var parameterMembers = ValueInjectionUtility.GetParameterMembers(Build.GetType(), includeUnlisted: true);
         var parameterObjectsAndProfiles = new[]
             {
-                (File: Constants.GetDefaultParametersFile(Build.RootDirectory), Profile: Constants.DefaultProfileName)
+                (File: FalloutPaths.GetDefaultParametersFile(Build.RootDirectory), Profile: Constants.DefaultProfileName)
             }
             .Where(x => File.Exists(x.File))
             .Concat(Build.LoadedLocalProfiles.Select(x =>
-                (File: Constants.GetParametersProfileFile(Build.RootDirectory, x), Profile: x)))
+                (File: FalloutPaths.GetParametersProfileFile(Build.RootDirectory, x), Profile: x)))
             .ForEachLazy(x => Assert.FileExists(x.File))
             .Select(x => (JsonObject: JsonNode.Parse(File.ReadAllText(x.File)).NotNull().AsObject(), x.Profile))
             .Reverse();

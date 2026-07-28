@@ -10,6 +10,7 @@ using Fallout.Common.Utilities;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using static Fallout.Common.Constants;
+using static Fallout.Common.FalloutPaths;
 using static Fallout.Common.EnvironmentInfo;
 
 namespace Fallout.Cli;

@@ -25,7 +25,7 @@ internal class Program
 
             var buildScript = rootDirectory != null
                 ? rootDirectory.GetFiles(CliConventions.CurrentBuildScriptName, depth: 2)
-                    .FirstOrDefault(x => Constants.TryGetRootDirectoryFrom(x.Parent) == rootDirectory)
+                    .FirstOrDefault(x => FalloutPaths.TryGetRootDirectoryFrom(x.Parent) == rootDirectory)
                 : null;
 
             using var services = BuildServiceProvider();
@@ -90,6 +90,6 @@ internal class Program
             return EnvironmentInfo.WorkingDirectory;
         }
 
-        return Constants.TryGetRootDirectoryFrom(Directory.GetCurrentDirectory());
+        return FalloutPaths.TryGetRootDirectoryFrom(Directory.GetCurrentDirectory());
     }
 }
