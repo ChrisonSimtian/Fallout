@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Fallout.Common.Utilities;
 using static Fallout.Common.Constants;
+using static Fallout.Common.FalloutPaths;
 
 namespace Fallout.Common.Execution;
 
