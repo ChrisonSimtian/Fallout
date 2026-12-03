@@ -37,6 +37,7 @@
         "Pack",
         "PackageGuard",
         "Publish",
+        "PublishWindowsPortable",
         "References",
         "ReportCoverage",
         "Restore",

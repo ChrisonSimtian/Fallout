@@ -21,6 +21,7 @@
 #   - validate-ref → test-and-pack → fan out to three publish jobs in parallel:
 #       - publish-nuget-org       (GA and -rc tags only)
 #       - publish-github-packages (all packages — Fallout.* + Nuke.*)
+#       - verify-windows-portable (smoke test of the Windows zip; gates the next job)
 #       - publish-github-releases (artifact bundling on the tag's GH Release)
 #
 # Channel routing (ADR-0011):
@@ -120,7 +121,7 @@ jobs:
       - name: 'Restore: dotnet tools'
         run: dotnet tool restore
       - name: 'Run: Test + Pack + PackageGuard'
-        run: dotnet fallout Test Pack PackageGuard
+        run: dotnet fallout Test Pack PublishWindowsPortable PackageGuard
         env:
           # The tag is the package version. The tag checkout above leaves HEAD
           # detached, where GitVersion ignores a tag whose label differs from the
@@ -138,6 +139,13 @@ jobs:
         with:
           name: packages
           path: output/packages/*.nupkg
+          retention-days: 7
+          if-no-files-found: error
+      - name: 'Upload: Windows portable zips'
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-portable
+          path: output/portable/*.zip
           retention-days: 7
           if-no-files-found: error
       - name: 'Upload: PackageGuard SBOM + risk report'
@@ -249,7 +257,31 @@ jobs:
               --skip-duplicate
           done
 
-  # Bundled artifact distribution. Attaches all nupkgs, plus the PackageGuard SBOM and HTML
+  # Smoke test for the Windows portable zip (#775): unzip the x64 build on a real Windows
+  # runner and check that fallout.exe launches. Gates the GitHub Release below.
+  verify-windows-portable:
+    name: verify Windows portable zip
+    runs-on: windows-latest
+    needs: [test-and-pack]
+    if: always() && needs.test-and-pack.result == 'success'
+    steps:
+      - name: 'Setup: .NET runtime'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.x'
+      - name: 'Download: Windows portable zips'
+        uses: actions/download-artifact@v8
+        with:
+          name: windows-portable
+          path: portable
+      - name: 'Run: fallout.exe --version'
+        shell: pwsh
+        run: |
+          Expand-Archive portable/fallout-win-x64.zip -DestinationPath fallout-x64
+          ./fallout-x64/fallout.exe --version
+          if ($LASTEXITCODE -ne 0) { throw "fallout.exe --version exited with $LASTEXITCODE" }
+
+  # Bundled artifact distribution. Attaches all nupkgs, the Windows portable zips, plus the PackageGuard SBOM and HTML
   # risk report, to the GitHub Release for the tag. Idempotent: if the release already exists
   # (workflow_dispatch retry case), uploads or replaces missing assets via --clobber. The .sarif
   # itself isn't attached here — it's reported to GitHub's code-scanning feature instead
@@ -257,9 +289,11 @@ jobs:
   publish-github-releases:
     name: publish → GitHub Releases
     runs-on: ubuntu-latest
-    needs: [test-and-pack]
-    # See publish-nuget-org.
-    if: always() && needs.test-and-pack.result == 'success'
+    needs: [test-and-pack, verify-windows-portable]
+    # See publish-nuget-org. Also needs the Windows portable zip to launch.
+    if: >-
+      always() && needs.test-and-pack.result == 'success'
+      && needs.verify-windows-portable.result == 'success'
     permissions:
       contents: write
     environment:
@@ -272,6 +306,11 @@ jobs:
         with:
           name: packages
           path: output/packages
+      - name: 'Download: Windows portable zips'
+        uses: actions/download-artifact@v8
+        with:
+          name: windows-portable
+          path: output/portable
       - name: 'Download: PackageGuard SBOM + risk report'
         uses: actions/download-artifact@v8
         with:
@@ -288,7 +327,7 @@ jobs:
             TAG="${GITHUB_REF_NAME}"
           fi
           echo "Tag: $TAG"
-          assets=(output/packages/*.nupkg)
+          assets=(output/packages/*.nupkg output/portable/*.zip)
           if [ -f output/packageguard/sbom.json ]; then
             assets+=("output/packageguard/sbom.json")
           fi
