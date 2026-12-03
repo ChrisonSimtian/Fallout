@@ -49,6 +49,12 @@ dotnet tool install -g Fallout.GlobalTool
 
 The CLI installs as `fallout`. Verify with `fallout --help`.
 
+### Windows portable zip
+
+Each release also carries `fallout-win-x64.zip` and `fallout-win-arm64.zip` on the [Releases page](https://github.com/Fallout-build/Fallout/releases). Each zip holds `fallout.exe` and its files. Unzip it, then put the folder on your `PATH`.
+
+The zips are framework-dependent. They need the .NET 10 runtime (or a newer one) installed. Verify with `fallout --version`.
+
 > [!NOTE]
 > **Coming from NUKE's `10.x` tool?** Nothing to do — `Fallout.GlobalTool` is the same package id you already have pinned, so `dotnet tool update` just works. The only exception is the short-lived `Fallout.GlobalTools` (plural) id: if you installed `10.4.0-rc.4` from it, uninstall it and reinstall from `Fallout.GlobalTool` so you don't have two tools claiming the `fallout` command.
 >
