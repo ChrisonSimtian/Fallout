@@ -17,6 +17,8 @@ namespace Fallout;
 /// </remarks>
 internal static class Constants
 {
+    // ── Directory and file names ─────────────────────────────────────────────
+
     internal const string FalloutFileName = FalloutDirectoryName;
 
     internal const string FalloutDirectoryName = ".fallout";
@@ -25,6 +27,13 @@ internal static class Constants
     // consumer projects keep building until they migrate (manually or via the
     // Fallout.Migrate CLI). New setups always use .fallout/.
     internal const string LegacyNukeDirectoryName = ".nuke";
+
+    internal const string BuildSchemaFileName = "build.schema.json";
+    internal const string VisualStudioDebugFileName = $"{VisualStudioDebugParameterName}.log";
+    internal const string ParametersFilePrefix = "parameters";
+    internal const string DefaultProfileName = "$default";
+
+    // ── Package ids ──────────────────────────────────────────────────────────
 
     internal const string FalloutCommonPackageId = "Fallout.Common";
 
@@ -37,8 +46,7 @@ internal static class Constants
     // the follow-up tracked on #584; until then keep these two in sync by hand.
     internal const string FalloutGlobalToolPackageId = "Fallout.GlobalTool";
 
-    internal const string BuildSchemaFileName = "build.schema.json";
-    internal const string VisualStudioDebugFileName = $"{VisualStudioDebugParameterName}.log";
+    // ── Parameter names ──────────────────────────────────────────────────────
 
     internal const string TargetsSeparator = "+";
     internal const string RootDirectoryParameterName = "Root";
@@ -49,8 +57,8 @@ internal static class Constants
     public const string VisualStudioDebugParameterName = "visual-studio-debug";
     internal const string CompletionParameterName = "shell-completion";
     internal const string PlanNoOpenParameterName = "plan-no-open";
-    internal const string ParametersFilePrefix = "parameters";
-    internal const string DefaultProfileName = "$default";
+
+    // ── Environment variable keys ────────────────────────────────────────────
 
     internal const string GlobalToolVersionEnvironmentKey = "FALLOUT_GLOBAL_TOOL_VERSION";
     internal const string GlobalToolStartTimeEnvironmentKey = "FALLOUT_GLOBAL_TOOL_START_TIME";
@@ -61,6 +69,8 @@ internal static class Constants
     internal const string LegacyGlobalToolVersionEnvironmentKey = "NUKE_GLOBAL_TOOL_VERSION";
     internal const string LegacyGlobalToolStartTimeEnvironmentKey = "NUKE_GLOBAL_TOOL_START_TIME";
     internal const string LegacyInterceptorEnvironmentKey = "NUKE_INTERNAL_INTERCEPTOR";
+
+    // ── URLs ─────────────────────────────────────────────────────────────────
 
     // Canonical project URLs. Until P7 (domain registration) lands, these all point at the GitHub fork.
     // To migrate to fallout.<tld>, edit FalloutWebsite / FalloutRepository here — call sites already use the constants.

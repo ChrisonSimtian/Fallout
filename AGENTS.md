@@ -107,6 +107,7 @@ Production code lives under `src/`, tests under `tests/` — don't reintroduce a
 | Consumer-facing NUKE → Fallout migration | [docs/Migration/from-nuke.md](docs/Migration/from-nuke.md) |
 | Roadmap, milestones, open RFCs | [docs/roadmap.md](docs/roadmap.md) |
 | Adding/auditing a third-party dependency | [docs/dependencies.md](docs/dependencies.md) |
+| Adding a package id, file name, parameter name, env var key or URL | [docs/agents/conventions.md](docs/agents/conventions.md) |
 | Repo jargon (shim, sentinel, canonical type, …) | `plain-english` skill (glossary section) |
 | Contributor-facing flow (issues, PR review, merging) | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
