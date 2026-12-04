@@ -288,3 +288,5 @@ Generation fails when:
 - `OptionsFrom` and `Options` are both set.
 - `Type` is not `Choice`.
 - `Default` is not one of the enum names. The match is case-sensitive.
+
+A bad `OptionsFrom` fails generation even when the input is scoped to a different workflow with `Workflows`.
