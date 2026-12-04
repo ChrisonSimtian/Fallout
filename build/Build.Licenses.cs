@@ -21,7 +21,7 @@ partial class Build
             ("Newtonsoft.Json", "https://raw.githubusercontent.com/JamesNK/Newtonsoft.Json/master/LICENSE.md"),
             ("NuGet", "https://raw.githubusercontent.com/NuGet/NuGet.Client/dev/LICENSE.txt"),
             ("Octokit", "https://raw.githubusercontent.com/octokit/octokit.net/main/LICENSE.txt"),
-            ("Serilog", "https://raw.githubusercontent.com/serilog/serilog/dev/LICENSE"),
+            ("Serilog", "https://raw.githubusercontent.com/serilog/serilog/main/LICENSE"),
             ("Spectre.Console", "https://raw.githubusercontent.com/spectreconsole/spectre.console/main/LICENSE.md"),
             ("YamlDotNet", "https://raw.githubusercontent.com/aaubry/YamlDotNet/master/LICENSE.txt")
         };
