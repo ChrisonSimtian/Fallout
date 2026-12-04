@@ -1,23 +1,23 @@
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using Fallout.Common;
 using Fallout.Common.IO;
 using Fallout.Common.Tooling;
-using Fallout.Common.Utilities;
 using Fallout.Common.Tools.DotNet;
+using Fallout.Common.Utilities;
 using Fallout.Components;
+using Fallout.Solutions;
 using Serilog;
 using static Fallout.Common.Tools.DotNet.DotNetTasks;
 
 // Portable Windows zips of the `fallout` CLI, attached to each GitHub Release (#775).
 // winget installs these as a portable package.
-partial class Build
+interface IPublishWindowsPortable : IHasArtifacts, IHasConfiguration, IHasGitVersion, IHasSolution
 {
     // One zip per architecture: fallout-<rid>.zip.
-    static readonly string[] WindowsPortableRuntimes = { "win-x64", "win-arm64" };
+    IEnumerable<string> WindowsPortableRuntimes => new[] { "win-x64", "win-arm64" };
 
-    AbsolutePath WindowsPortableDirectory => OutputDirectory / "portable";
+    AbsolutePath WindowsPortableDirectory => ArtifactsDirectory / "portable";
 
     // Framework-dependent: the user needs the .NET runtime. Not self-contained, to keep each zip small.
     Target PublishWindowsPortable => _ => _
@@ -34,8 +34,8 @@ partial class Build
                 publishDirectory.CreateOrCleanDirectory();
 
                 DotNetPublish(_ => _
-                    .SetProject(Solution.Fallout_Cli)
-                    .SetConfiguration(From<IHasConfiguration>().Configuration)
+                    .SetProject(Solution.GetProject("Fallout.Cli"))
+                    .SetConfiguration(Configuration)
                     .SetFramework("net10.0")
                     .SetRuntime(runtime)
                     .SetSelfContained(false)
@@ -44,10 +44,9 @@ partial class Build
                     .EnableNoLogo()
                     .When(IsServerBuild, _ => _
                         .EnableContinuousIntegrationBuild())
-                    .WhenNotNull(From<IHasGitVersion>().Versioning, (_, v) => _
-                        .SetAssemblyVersion(v.AssemblySemVer)
-                        .SetFileVersion(v.AssemblySemFileVer)
-                        .SetInformationalVersion(v.InformationalVersion)));
+                    .SetAssemblyVersion(Versioning.AssemblySemVer)
+                    .SetFileVersion(Versioning.AssemblySemFileVer)
+                    .SetInformationalVersion(Versioning.InformationalVersion));
 
                 // The apphost is named after the assembly (Fallout.Cli.exe), but the command is `fallout`.
                 // The apphost finds its .dll through a path baked into the file, not through its own name.
