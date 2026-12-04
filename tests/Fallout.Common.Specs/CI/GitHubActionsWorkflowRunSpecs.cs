@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Threading.Tasks;
 using Fallout.Common.CI;
 using Fallout.Common.CI.GitHubActions;
 using Fallout.Common.CI.GitHubActions.Configuration;
@@ -232,7 +231,7 @@ public class GitHubActionsWorkflowRunSpecs
     }
 
     [Fact]
-    public Task Trigger_renders_workflows_types_and_branches()
+    public void Trigger_renders_workflows_types_and_branches()
         => ConfigurationEntityVerifier.Verify(new GitHubActionsWorkflowRunTrigger
         {
             Workflows = new[] { "Build: Deploy" },
