@@ -30,6 +30,11 @@
             "format": "--default-pre-release-identifiers {value}"
           },
           {
+            "name": "IgnoreHeight",
+            "type": "bool",
+            "format": "--ignore-height"
+          },
+          {
             "name": "MinimumMajorMinor",
             "type": "string",
             "format": "--minimum-major-minor {value}"
