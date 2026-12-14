@@ -36,8 +36,9 @@ that is missing.
 
 Milestones are **theme-based** (e.g. "Plugin Architecture Foundation &
 Rebrand Completion", "Public Plugin SDK", "Continuous Delivery Vision") and
-carry across releases; version targeting uses **evergreen `target/vCurrent` /
-`target/vNext`** labels — `target/vCurrent` is the current release line,
-`target/vNext` is the next major. A breaking change is held for the next
-major, so its PR carries `target/vNext`. See [docs/roadmap.md](../../../../docs/roadmap.md)
+carry across releases; version targeting uses **evergreen `release/*`** labels:
+`release/stable` is the current release line, `release/next` is the next
+major, and `release/hotfix` is a hotfix cut from `main`
+(`hotfix/vX.Y.Z`). A breaking change is held for the next major, so its PR
+carries `release/next`. See [docs/roadmap.md](../../../../docs/roadmap.md)
 for the current milestones.

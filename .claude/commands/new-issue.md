@@ -30,5 +30,5 @@ Rules:
 
 Show me the drafted title and body first. **Do not file it until I confirm.**
 On confirmation, run `gh issue create --title "…" --body "…" --label enhancement`
-plus the correct `target/vCurrent`/`target/vNext` label (see the `creating-a-pr`
+plus the correct release label (`release/stable`, `release/next` or `release/hotfix`) (see the `creating-a-pr`
 skill), and report only the resulting issue URL.

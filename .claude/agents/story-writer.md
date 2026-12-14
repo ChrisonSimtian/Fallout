@@ -26,6 +26,6 @@ if unknown.
 
 If asked to file it, run `gh issue create` with `--title` and a `--body` that
 matches the shape. Apply `--label enhancement` for stories unless told
-otherwise, and the appropriate `target/vCurrent`/`target/vNext` label per the
+otherwise, and the appropriate release label (`release/stable`, `release/next` or `release/hotfix`) per the
 `creating-a-pr` skill (`.agents/skills/creating-a-pr/SKILL.md`).
 Report the created issue URL and nothing else.
