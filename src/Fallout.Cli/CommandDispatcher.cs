@@ -7,6 +7,7 @@ using Fallout.Cli.Prompts;
 using Fallout.Common;
 using Fallout.Common.IO;
 using Fallout.Common.Utilities;
+using Fallout.Core;
 
 namespace Fallout.Cli;
 

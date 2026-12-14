@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Fallout.Common.IO;
 using Fallout.Common.Utilities;
 using FluentAssertions;
+using Fallout.Core;
 using Fallout.Testing;
 using Xunit;
 

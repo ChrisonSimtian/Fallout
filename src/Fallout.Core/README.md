@@ -7,7 +7,7 @@
 - **`ITargetModel`** — read-only projection of a build target (identity, status, dependency names). The stable surface that higher layers and the future plugin SDK read against.
 - **`ExecutionStatus`** — the lifecycle states of a target.
 - **`TopoSort` / `PlanResult<T>`** — a pure, side-effect-free topological sort with strongly-connected-component cycle detection. Takes nodes and an edge function in; returns an ordering and any cycles out. It never throws, never mutates its inputs, and never reads ambient state.
-- **`Constants`** — Fallout's own fixed values: directory and file names, parameter names, environment variable keys, package ids, project URLs. Values only; anything that derives a path or reads the file system is `FalloutPaths` in `Fallout.Build.Shared`. It sits in the root `Fallout` namespace rather than a layer's, so every call site reaches it unqualified.
+- **`Constants`** — Fallout's own fixed values: directory and file names, parameter names, environment variable keys, package ids, project URLs. Values only; anything that derives a path or reads the file system is `FalloutPaths` in `Fallout.Build.Shared`. It sits in `Fallout.Core`, so call sites add `using Fallout.Core;`.
 
 ## Invariants
 

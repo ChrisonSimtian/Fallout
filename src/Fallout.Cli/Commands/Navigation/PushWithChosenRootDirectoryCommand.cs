@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Fallout.Cli.Prompts;
 using Fallout.Common;
 using Fallout.Common.IO;
-using static Fallout.Constants;
+using static Fallout.Core.Constants;
 
 namespace Fallout.Cli.Commands.Navigation;
 

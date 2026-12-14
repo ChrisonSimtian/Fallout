@@ -10,7 +10,7 @@ using Fallout.Build.Execution;
 using Fallout.Common.Tooling;
 using Fallout.Common.Utilities;
 using Fallout.Common.ValueInjection;
-using static Fallout.Constants;
+using static Fallout.Core.Constants;
 
 namespace Fallout.Common.Execution;
 

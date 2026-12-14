@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Fallout.Common;
 using Fallout.Common.IO;
 using Fallout.Common.Utilities;
+using Fallout.Core;
 
 namespace Fallout.Build.Shared;
 

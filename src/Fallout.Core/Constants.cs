@@ -1,4 +1,4 @@
-namespace Fallout;
+namespace Fallout.Core;
 
 /// <summary>
 /// Fallout's own fixed values: directory and file names, parameter names, environment variable
@@ -6,14 +6,8 @@ namespace Fallout;
 /// generator and the IDE extensions.
 /// </summary>
 /// <remarks>
-/// Deliberately in the root <c>Fallout</c> namespace rather than a layer's. Core is the innermost
-/// ring, so it must not declare types under an outer layer's namespace such as
-/// <c>Fallout.Common</c> — <c>ArchitectureFitnessSpecs</c> enforces that. Every call site sits
-/// somewhere under <c>Fallout</c>, so unqualified <c>Constants.X</c> resolves without a using.
-/// <para>
 /// Values only. Anything that derives a path or reads the file system lives in <c>FalloutPaths</c>
 /// (<c>Fallout.Build.Shared</c>), which cannot sit here because Core references nothing.
-/// </para>
 /// </remarks>
 internal static class Constants
 {

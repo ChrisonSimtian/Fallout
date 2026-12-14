@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using Fallout.Common;
 using Fallout.Common.IO;
 using Fallout.Common.Utilities;
-using static Fallout.Constants;
+using static Fallout.Core.Constants;
 using static Fallout.Common.FalloutPaths;
 
 namespace Fallout.Cli.Commands;

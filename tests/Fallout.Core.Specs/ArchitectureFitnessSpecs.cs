@@ -71,8 +71,7 @@ public class ArchitectureFitnessSpecs
 
     /// <summary>
     /// Core is the innermost ring, so it must not declare a type under an outer layer's namespace.
-    /// It owns <c>Fallout.Core.*</c>, plus the root <c>Fallout</c> namespace for genuinely
-    /// cross-cutting values such as <c>Fallout.Constants</c>. A type sitting in, say,
+    /// It owns <c>Fallout.Core.*</c> and nothing else. A type sitting in, say,
     /// <c>Fallout.Common</c> while shipping in <c>Fallout.Core.dll</c> inverts the onion in naming
     /// even when the reference direction is legal, which the dependency tests above cannot see.
     /// </summary>
@@ -86,15 +85,15 @@ public class ArchitectureFitnessSpecs
         var offenders = coreTypes
             .Select(x => x.Namespace)
             .Where(x => x is not null && x.StartsWith("Fallout", StringComparison.Ordinal))
-            .Where(x => x != "Fallout" && !x!.StartsWith("Fallout.Core", StringComparison.Ordinal))
+            .Where(x => !x!.StartsWith("Fallout.Core", StringComparison.Ordinal))
             .Where(x => !GrandfatheredNamespaces.Contains(x))
             .Distinct()
             .ToList();
 
         // Assert
         offenders.Should().BeEmpty(
-            because: "Fallout.Core may only declare types under Fallout.Core.* or the root Fallout " +
-                     "namespace; offending namespaces: " + string.Join(", ", offenders));
+            because: "Fallout.Core may only declare types under Fallout.Core.*; " +
+                     "offending namespaces: " + string.Join(", ", offenders));
     }
 
     private static string FailingTypes(NetArchTest.Rules.TestResult result) =>

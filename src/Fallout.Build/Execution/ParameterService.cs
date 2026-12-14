@@ -6,6 +6,7 @@ using System.Reflection;
 using Fallout.Common;
 using Fallout.Common.Tooling;
 using Fallout.Common.Utilities;
+using Fallout.Core;
 using Serilog;
 using static Fallout.Common.Utilities.ReflectionUtility;
 

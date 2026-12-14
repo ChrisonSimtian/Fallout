@@ -9,7 +9,7 @@ using Fallout.Common.Tooling;
 using Fallout.Common.Utilities;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using static Fallout.Constants;
+using static Fallout.Core.Constants;
 using static Fallout.Common.FalloutPaths;
 using static Fallout.Common.EnvironmentInfo;
 

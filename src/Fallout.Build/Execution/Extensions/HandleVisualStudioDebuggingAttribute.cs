@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Threading;
 using Fallout.Build.Execution;
 using Fallout.Common.IO;
+using Fallout.Core;
 
 namespace Fallout.Common.Execution;
 

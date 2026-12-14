@@ -10,7 +10,7 @@ using Fallout.Common.Tools.DotNet;
 using Fallout.Common.Utilities;
 using Fallout.Solutions;
 using NuGet.Versioning;
-using static Fallout.Constants;
+using static Fallout.Core.Constants;
 using Project = Microsoft.Build.Evaluation.Project;
 
 namespace Fallout.Cli.Commands;

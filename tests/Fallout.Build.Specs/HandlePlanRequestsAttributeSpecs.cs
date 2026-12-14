@@ -5,6 +5,7 @@ using Fallout.Build.Execution.Extensions;
 using Fallout.Build.Utilities;
 using Fallout.Common.Execution;
 using Fallout.Common.IO;
+using Fallout.Core;
 using FakeItEasy;
 using FluentAssertions;
 using Xunit;

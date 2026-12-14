@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Fallout.Common.IO;
 using Fallout.Common.Utilities.Collections;
+using Fallout.Core;
 
 namespace Fallout.Common.Utilities;
 

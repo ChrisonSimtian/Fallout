@@ -9,6 +9,7 @@ using Fallout.Common.Tooling;
 using Fallout.Common.Tools.DotNet;
 using Fallout.Common.Utilities;
 using Fallout.Common.Utilities.Collections;
+using Fallout.Core;
 using Serilog;
 using Serilog.Formatting.Compact.Reader;
 using static Fallout.Common.Tools.Docker.DockerTasks;

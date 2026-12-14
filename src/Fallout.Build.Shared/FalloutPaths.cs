@@ -4,6 +4,7 @@ using System.Linq;
 using Fallout.Common.IO;
 using Fallout.Common.Utilities;
 using Fallout.Common.Utilities.Collections;
+using Fallout.Core;
 
 namespace Fallout.Common;
 
