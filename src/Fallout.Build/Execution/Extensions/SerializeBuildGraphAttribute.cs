@@ -8,15 +8,22 @@ using Serilog;
 namespace Fallout.Build.Execution.Extensions;
 
 /// <summary>
-/// Emits <c>build-graph.json</c> into the temporary directory on every build initialization,
-/// giving editor tooling (the VS Code extension) a machine-readable projection of the target
-/// graph. The projection itself lives in <see cref="BuildGraphUtility"/>; this attribute only owns
-/// the build-lifecycle hook and the file write. Best-effort — a serialization failure never fails
-/// the build.
+/// Writes <c>build-graph.json</c> into the temporary directory when the build starts.
+/// It writes the file again each time a target changes state.
+/// Editor tooling (the VS Code extension) can watch the file and show the run live.
+/// The graph content comes from <see cref="BuildGraphUtility"/>. This attribute only handles
+/// the build hooks and the file write. A write failure never fails the build.
 /// </summary>
-internal class SerializeBuildGraphAttribute : BuildExtensionAttributeBase, IOnBuildInitialized
+internal class SerializeBuildGraphAttribute : BuildExtensionAttributeBase,
+    IOnBuildInitialized, IOnTargetRunning, IOnTargetSucceeded, IOnTargetFailed, IOnTargetSkipped
 {
     private const string GraphFileName = "build-graph.json";
+
+    // Guards the file write only. The executor updates target.Status in place,
+    // so each write reads the current statuses from the same target collection.
+    private readonly object writeLock = new();
+    private IReadOnlyCollection<ExecutableTarget> targets;
+    private string falloutVersion;
 
     private AbsolutePath GraphFile => Build.TemporaryDirectory / GraphFileName;
 
@@ -24,10 +31,30 @@ internal class SerializeBuildGraphAttribute : BuildExtensionAttributeBase, IOnBu
         IReadOnlyCollection<ExecutableTarget> executableTargets,
         IReadOnlyCollection<ExecutableTarget> executionPlan)
     {
+        targets = executableTargets;
+        falloutVersion = FindFalloutVersion();
+        WriteGraph();
+    }
+
+    // Each transition writes the whole graph again. The executor sets target.Status
+    // before it calls these hooks, so the file shows the change that just happened.
+    public void OnTargetRunning(ExecutableTarget target) => WriteGraph();
+
+    public void OnTargetSucceeded(ExecutableTarget target) => WriteGraph();
+
+    public void OnTargetFailed(ExecutableTarget target) => WriteGraph();
+
+    public void OnTargetSkipped(ExecutableTarget target) => WriteGraph();
+
+    private void WriteGraph()
+    {
         try
         {
-            var json = BuildGraphUtility.GetJsonString(executableTargets, FindFalloutVersion());
-            GraphFile.WriteAllText(json);
+            var json = BuildGraphUtility.GetJsonString(targets, falloutVersion);
+            lock (writeLock)
+            {
+                GraphFile.WriteAllText(json);
+            }
         }
         catch (Exception exception)
         {

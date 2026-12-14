@@ -27,7 +27,8 @@ public class BuildGraphUtilitySpecs
         var restore = new ExecutableTarget
         {
             Name = "Restore",
-            Listed = true
+            Listed = true,
+            Status = ExecutionStatus.Succeeded
         };
 
         var compile = new ExecutableTarget
@@ -36,13 +37,15 @@ public class BuildGraphUtilitySpecs
             Description = "Builds all projects",
             Listed = true,
             Member = MemberOf(nameof(SampleBuild.Compile)),
+            Status = ExecutionStatus.Running
         };
 
         var test = new ExecutableTarget
         {
             Name = "Test",
             Listed = true,
-            IsDefault = true
+            IsDefault = true,
+            Status = ExecutionStatus.Scheduled
         };
 
         var publish = new ExecutableTarget
@@ -184,7 +187,43 @@ public class BuildGraphUtilitySpecs
         firstTarget.EnumerateObject().Select(x => x.Name)
             .Should().Equal(
                 "name", "description", "declaredIn", "default", "listed",
-                "dependsOn", "after", "triggeredBy", "triggers");
+                "dependsOn", "after", "triggeredBy", "triggers", "status");
+    }
+
+    [Theory]
+    [InlineData(ExecutionStatus.Scheduled, "queued")]
+    [InlineData(ExecutionStatus.Running, "running")]
+    [InlineData(ExecutionStatus.Succeeded, "succeeded")]
+    [InlineData(ExecutionStatus.Failed, "failed")]
+    [InlineData(ExecutionStatus.Aborted, "failed")]
+    [InlineData(ExecutionStatus.Skipped, "skipped")]
+    // States without run information return null, so a plan-only snapshot has no status.
+    [InlineData(ExecutionStatus.None, null)]
+    [InlineData(ExecutionStatus.NotRun, null)]
+    [InlineData(ExecutionStatus.Collective, null)]
+    public void Execution_status_projects_to_the_control_vocabulary(ExecutionStatus status, string expected)
+    {
+        // Arrange
+        var target = new ExecutableTarget { Name = "Compile", Status = status };
+
+        // Act
+        var result = BuildGraphUtility.GetModel(new[] { target }, SampleVersion).Targets.Single().Status;
+
+        // Assert
+        result.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Status_is_added_without_bumping_the_schema_version()
+    {
+        // Arrange
+        // The status field is additive. Older consumers ignore the extra key, so the schema stays at v1.
+
+        // Act
+        var version = BuildGraphUtility.SchemaVersion;
+
+        // Assert
+        version.Should().Be(1);
     }
 
     [Theory]

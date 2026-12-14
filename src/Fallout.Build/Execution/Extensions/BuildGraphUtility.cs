@@ -74,10 +74,30 @@ internal static class BuildGraphUtility
             SortedNames(target.ExecutionDependencies),
             SortedNames(target.OrderDependencies),
             SortedNames(target.TriggerDependencies),
-            SortedNames(target.Triggers));
+            SortedNames(target.Triggers),
+            ToStatus(target.Status));
 
-    // Sorted for deterministic output — the graph carries no execution order, so the display
-    // order is irrelevant to consumers and a stable ordering avoids spurious file churn.
+    /// <summary>
+    /// Maps an <see cref="ExecutionStatus"/> to the status text in <c>build-graph.json</c>.
+    /// </summary>
+    /// <remarks>
+    /// States that carry no run information (<c>None</c>, <c>NotRun</c>, <c>Collective</c>) return
+    /// <c>null</c>. A plan-only snapshot then has no status, and only a real run sets it.
+    /// The field is additive. Older consumers ignore it, so the schema stays at version 1.
+    /// </remarks>
+    private static string ToStatus(ExecutionStatus status)
+        => status switch
+        {
+            ExecutionStatus.Scheduled => "queued",
+            ExecutionStatus.Running => "running",
+            ExecutionStatus.Succeeded => "succeeded",
+            ExecutionStatus.Failed or ExecutionStatus.Aborted => "failed",
+            ExecutionStatus.Skipped => "skipped",
+            _ => null,
+        };
+
+    // Sorted for deterministic output. The graph carries no execution order, so display order does
+    // not matter to consumers, and a stable order avoids needless file changes.
     private static IReadOnlyList<string> SortedNames(IEnumerable<ExecutableTarget> targets)
         => targets.Select(x => x.Name).OrderBy(x => x, StringComparer.Ordinal).ToList();
 
@@ -95,5 +115,6 @@ internal static class BuildGraphUtility
         IReadOnlyList<string> DependsOn,
         IReadOnlyList<string> After,
         IReadOnlyList<string> TriggeredBy,
-        IReadOnlyList<string> Triggers);
+        IReadOnlyList<string> Triggers,
+        string Status);
 }
