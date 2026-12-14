@@ -32,7 +32,6 @@ internal static class Constants
     internal const string FalloutGlobalToolPackageId = "Fallout.GlobalTool";
 
     internal const string BuildSchemaFileName = "build.schema.json";
-    internal const string VisualStudioDebugFileName = $"{VisualStudioDebugParameterName}.log";
 
     internal const string TargetsSeparator = "+";
     internal const string RootDirectoryParameterName = "Root";
@@ -52,22 +51,13 @@ internal static class Constants
 
     // Legacy NUKE_* env var names — readers fall back to these via LegacyEnvironment.Read.
     // Writers (e.g. global tool spawning the build) only emit the FALLOUT_* form above.
-    internal const string LegacyGlobalToolVersionEnvironmentKey = "NUKE_GLOBAL_TOOL_VERSION";
-    internal const string LegacyGlobalToolStartTimeEnvironmentKey = "NUKE_GLOBAL_TOOL_START_TIME";
     internal const string LegacyInterceptorEnvironmentKey = "NUKE_INTERNAL_INTERCEPTOR";
 
-    // Canonical project URLs. Until P7 (domain registration) lands, these all point at the GitHub fork.
-    // To migrate to fallout.<tld>, edit FalloutWebsite / FalloutRepository here — call sites already use the constants.
+    // Canonical project URLs. Until P7 (domain registration) lands, these all point at the GitHub repo.
+    // To migrate to fallout.<tld>, edit these here — call sites already use the constants.
     internal const string FalloutOwner = "Fallout-build";
     internal const string FalloutRepoName = "Fallout";
-    internal const string FalloutWebsite = $"https://github.com/{FalloutOwner}/{FalloutRepoName}";
-    internal const string FalloutRepository = FalloutWebsite;
-    internal const string FalloutRepositoryGit = $"{FalloutWebsite}.git";
     internal const string FalloutRawRepository = $"https://raw.githubusercontent.com/{FalloutOwner}/{FalloutRepoName}/main";
     internal const string FalloutDocsUrl = "https://docs.fallout.build/";
     internal const string FalloutNotificationsUrl = $"{FalloutRawRepository}/notifications.json";
-
-    // Upstream NUKE references — only for attribution / fallback recognition of legacy project URLs.
-    internal const string UpstreamNukeRepository = "https://github.com/nuke-build/nuke";
-    internal const string UpstreamNukeRepositoryGit = $"{UpstreamNukeRepository}.git";
 }
