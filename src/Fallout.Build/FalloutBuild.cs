@@ -11,7 +11,7 @@ using Fallout.Common.Tooling;
 using Fallout.Common.Utilities;
 using Fallout.Common.ValueInjection;
 using static Fallout.Core.Constants;
-using static Fallout.Common.FalloutPaths;
+using static Fallout.Build.Shared.FalloutPaths;
 
 // ReSharper disable VirtualMemberNeverOverridden.Global
 

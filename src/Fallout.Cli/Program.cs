@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Fallout.Build.Shared;
 using Fallout.Cli.Commands;
 using Fallout.Cli.Commands.Navigation;
 using Fallout.Cli.Prompts;

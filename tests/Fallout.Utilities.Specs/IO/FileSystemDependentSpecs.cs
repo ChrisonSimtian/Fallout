@@ -1,5 +1,6 @@
 using System.IO;
 using System.Reflection;
+using Fallout.Build.Shared;
 using Fallout.Common.IO;
 using Xunit;
 

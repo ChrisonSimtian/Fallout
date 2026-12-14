@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using Fallout.Build.Execution;
+using Fallout.Build.Shared;
 using Fallout.Common.Tooling;
 
 namespace Fallout.Common.Utilities;

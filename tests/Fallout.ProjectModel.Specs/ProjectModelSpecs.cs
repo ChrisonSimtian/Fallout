@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Fallout.Build.Shared;
 using Fallout.Common.IO;
 using Fallout.Solutions;
 using FluentAssertions;

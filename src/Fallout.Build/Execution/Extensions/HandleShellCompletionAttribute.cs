@@ -6,7 +6,7 @@ using Fallout.Common.CI;
 using Fallout.Common.IO;
 using Fallout.Common.Utilities;
 using static Fallout.Core.Constants;
-using static Fallout.Common.FalloutPaths;
+using static Fallout.Build.Shared.FalloutPaths;
 
 namespace Fallout.Common.Execution;
 

@@ -1,3 +1,4 @@
+using Fallout.Build.Shared;
 using Fallout.Common.Git;
 using Fallout.Common.IO;
 using Fallout.Common.Tools.GitHub;

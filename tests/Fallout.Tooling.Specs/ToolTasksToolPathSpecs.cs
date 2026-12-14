@@ -1,3 +1,4 @@
+using Fallout.Build.Shared;
 using Fallout.Common.Tooling;
 using FluentAssertions;
 using Xunit;

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Fallout.Build.Shared;
 using Fallout.Common.IO;
 using Serilog;
 

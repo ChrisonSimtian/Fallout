@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Fallout.Build.Shared;
 using Fallout.Common.ChangeLog;
 using Fallout.Common.Git;
 using Fallout.Common.IO;

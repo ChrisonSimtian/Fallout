@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Fallout.Common;
 using Fallout.Common.IO;
 using Fallout.Common.Utilities;
 using Fallout.Common.Utilities.Collections;
 using Fallout.Core;
 
-namespace Fallout.Common;
+namespace Fallout.Build.Shared;
 
 /// <summary>
 /// Paths and names derived from a repository root or a parameters profile.

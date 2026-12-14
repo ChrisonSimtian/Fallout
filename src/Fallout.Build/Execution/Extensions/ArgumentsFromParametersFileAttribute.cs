@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Fallout.Build.Execution;
+using Fallout.Build.Shared;
 using Fallout.Common.CI;
 using Fallout.Common.IO;
 using Fallout.Common.Tooling;

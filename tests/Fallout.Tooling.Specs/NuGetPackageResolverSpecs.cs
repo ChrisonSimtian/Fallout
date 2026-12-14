@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Fallout.Build.Shared;
 using Fallout.Common.IO;
 using Fallout.Common.Tooling;
 using FluentAssertions;

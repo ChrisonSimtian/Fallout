@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Fallout.Common;
 using Fallout.Common.IO;
 using static Fallout.Core.Constants;
-using static Fallout.Common.FalloutPaths;
+using static Fallout.Build.Shared.FalloutPaths;
 
 namespace Fallout.Cli.Commands.Navigation;
 

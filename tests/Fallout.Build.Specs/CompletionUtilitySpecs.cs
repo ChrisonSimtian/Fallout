@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Fallout.Build.Shared;
 using Fallout.Common.IO;
 using Fallout.Common.Utilities;
 using FluentAssertions;

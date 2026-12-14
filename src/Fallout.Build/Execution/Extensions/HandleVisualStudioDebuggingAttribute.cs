@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using Fallout.Build.Execution;
+using Fallout.Build.Shared;
 using Fallout.Common.IO;
 using Fallout.Core;
 

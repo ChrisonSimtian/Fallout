@@ -9,7 +9,7 @@ using Fallout.Common.IO;
 using Fallout.Common.Utilities;
 using Fallout.Common.Utilities.Collections;
 using static Fallout.Core.Constants;
-using static Fallout.Common.FalloutPaths;
+using static Fallout.Build.Shared.FalloutPaths;
 
 namespace Fallout.Common;
 
