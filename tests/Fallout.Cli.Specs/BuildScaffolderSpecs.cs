@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Reflection;
 using FluentAssertions;
 using Xunit;
 
@@ -22,5 +23,25 @@ public class BuildScaffolderSpecs
         lines.Should().NotBeEmpty();
         lines.Any(x => x.Contains("_TARGET_FRAMEWORK_")).Should().BeTrue();
         lines.Any(x => x.Contains("_FALLOUT_VERSION_")).Should().BeTrue();
+    }
+
+    [Fact]
+    public void No_embedded_template_is_named_like_a_csproj_file()
+    {
+        // GitHub's dependency submission restores the first 20 *.csproj files it finds.
+        // A template with placeholders in a .csproj file breaks that job. The templates\* folder
+        // is embedded as a whole, so any .csproj file placed there shows up in this list.
+
+        // Arrange
+        var assembly = typeof(BuildScaffolder).Assembly;
+
+        // Act
+        var names = assembly.GetManifestResourceNames()
+            .Where(x => x.Contains(".templates."))
+            .ToList();
+
+        // Assert
+        names.Should().NotBeEmpty();
+        names.Should().NotContain(x => x.EndsWith(".csproj", System.StringComparison.OrdinalIgnoreCase));
     }
 }
