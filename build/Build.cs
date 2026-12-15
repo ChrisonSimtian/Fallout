@@ -36,7 +36,9 @@ partial class Build
         ITest,
         IReportCoverage,
         IPublish,
-        ICreateGitHubRelease
+        ICreateGitHubRelease,
+        IPublishWindowsPortable,
+        IPublishWinget
 {
     public static int Main() => Execute<Build>(x => ((IPack)x).Pack);
 

@@ -37,6 +37,8 @@
         "Pack",
         "PackageGuard",
         "Publish",
+        "PublishWindowsPortable",
+        "PublishWinget",
         "References",
         "ReportCoverage",
         "Restore",
@@ -45,7 +47,8 @@
         "UpdateContributors",
         "UpdateStargazers",
         "VerifyGeneratedTools",
-        "VerifyLlmsTxt"
+        "VerifyLlmsTxt",
+        "VerifyWindowsPortable"
       ]
     },
     "Verbosity": {
@@ -176,6 +179,10 @@
         },
         "UseHttps": {
           "type": "boolean"
+        },
+        "WingetToken": {
+          "type": "string",
+          "default": "Secrets must be entered via 'fallout :secrets [profile]'"
         }
       }
     },
