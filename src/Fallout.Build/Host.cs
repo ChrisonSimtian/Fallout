@@ -94,7 +94,7 @@ public partial class Host
 
     protected internal virtual void WriteErrorsAndWarnings()
     {
-        if (Logging.InMemorySink.Instance.LogEvents.Count == 0)
+        if (InMemorySink.Instance.LogEvents.Count == 0)
         {
             return;
         }
@@ -109,7 +109,7 @@ public partial class Host
                     applyThemeToRedirectedOutput: true)
                 .CreateLogger();
 
-            var nonEmptyLogEvents = Logging.InMemorySink.Instance.LogEvents.Where(x => !x.MessageTemplate.Text.IsNullOrEmpty());
+            var nonEmptyLogEvents = InMemorySink.Instance.LogEvents.Where(x => !x.MessageTemplate.Text.IsNullOrEmpty());
             nonEmptyLogEvents.ForEach(Log.Write);
         }
     }

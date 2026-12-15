@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Fallout.Build.Execution;
 using Fallout.Common.CI;
 using Fallout.Common.Execution.Theming;
 using Fallout.Common.IO;
@@ -24,6 +25,21 @@ namespace Fallout.Common.Execution;
 
 public static class Logging
 {
+    /// <summary>Kept for source compatibility. Use the top-level <see cref="Fallout.Common.Execution.InMemorySink"/>.</summary>
+    [Obsolete(
+        $"Use {nameof(Fallout.Common.Execution.InMemorySink)} instead. {Retirement.V11}",
+        DiagnosticId = "FALLOUTOBS002",
+        UrlFormat = Retirement.UrlFormat)]
+    public class InMemorySink : Fallout.Common.Execution.InMemorySink
+    {
+        internal InMemorySink()
+        {
+        }
+
+        /// <inheritdoc cref="Fallout.Common.Execution.InMemorySink.Instance"/>
+        public new static Fallout.Common.Execution.InMemorySink Instance => Fallout.Common.Execution.InMemorySink.Instance;
+    }
+
     public static readonly LoggingLevelSwitch LevelSwitch = new();
 
     /// <summary>
@@ -202,7 +218,7 @@ public static class Logging
         }
 
         return configuration
-            .WriteTo.Sink(InMemorySink.Instance, LogEventLevel.Warning);
+            .WriteTo.Sink(Fallout.Common.Execution.InMemorySink.Instance, LogEventLevel.Warning);
     }
 
     public static LoggerConfiguration ConfigureFiles(this LoggerConfiguration configuration, IFalloutBuild build)
@@ -323,37 +339,6 @@ public static class Logging
     public static IDisposable SetTarget(string name)
     {
         return ExecutingTargetLogEventEnricher.SetTargetEventProperty(name);
-    }
-
-    public class InMemorySink : ILogEventSink, IDisposable
-    {
-        public static InMemorySink Instance { get; } = new();
-
-        private readonly List<LogEvent> logEvents;
-
-        private InMemorySink()
-        {
-            logEvents = new List<LogEvent>();
-        }
-
-        public IReadOnlyCollection<LogEvent> LogEvents => logEvents.AsReadOnly();
-
-        public void Emit(LogEvent logEvent)
-        {
-            logEvent.AddOrUpdateProperty(ExecutingTargetLogEventEnricher.Current);
-            logEvents.Add(logEvent);
-        }
-
-        /// <summary>Drops accumulated events so a subsequent build in the same process starts clean. FT-1 / #306.</summary>
-        public void Clear()
-        {
-            logEvents.Clear();
-        }
-
-        public void Dispose()
-        {
-            Clear();
-        }
     }
 
     internal class ExecutingTargetLogEventEnricher : ILogEventEnricher

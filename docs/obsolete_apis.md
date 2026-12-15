@@ -46,9 +46,10 @@ Status values: **Deprecated** (live, warns on use), **Removed** (API deleted —
 | ID | Surface | Deprecated | Status | Notes |
 |----|---------|------------|--------|-------|
 | `FALLOUTOBS001` | `GitHubActionsAttribute.OnWorkflowDispatch{Optional,Required}Inputs`, `GitHubActionsWorkflowDispatchTrigger.{Optional,Required}Inputs` | 10.5.x | Deprecated | Untyped `workflow_dispatch` input arrays. Use `[GitHubActionsInputAttribute]` / `GitHubActionsWorkflowDispatchTrigger.Inputs` instead. Removal target: v11. |
+| `FALLOUTOBS002` | `Logging.InMemorySink` (nested) | 10.5.x | Deprecated | Moved to top-level `InMemorySink`. The shim derives from it, so `Logging.InMemorySink.Instance` returns the top-level type. Removal target: v11. |
 
 <!--
 Allocation example (do not uncomment unless a real API is deprecated):
 
-| `FALLOUTOBS002` | `Fallout.Namespace.SomeType.OldMember` | 10.5.x | Deprecated | Use `NewMember` instead. Removal target: v11. |
+| `FALLOUTOBS003` | `Fallout.Namespace.SomeType.OldMember` | 10.5.x | Deprecated | Use `NewMember` instead. Removal target: v11. |
 -->
