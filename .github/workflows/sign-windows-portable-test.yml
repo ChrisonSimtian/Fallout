@@ -1,0 +1,99 @@
+# Dry run of Windows zip signing. Run it by hand (workflow_dispatch).
+# Builds the portable zips, signs them with the SignPath test-signing policy and checks the signature.
+# Publishes nothing: no packages, no GitHub Release, no winget. See docs/signpath.md.
+name: sign-windows-portable-test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build portable zips
+    runs-on: ubuntu-latest
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0           # GitVersion needs full history
+      - name: 'Setup: .NET SDK'
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: 'Restore: dotnet tools'
+        run: dotnet tool restore
+      - name: 'Run: PublishWindowsPortable'
+        run: dotnet fallout PublishWindowsPortable
+      - name: 'Upload: Windows portable zips (unsigned)'
+        id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-portable-unsigned
+          path: output/portable/*.zip
+          retention-days: 3
+          if-no-files-found: error
+
+  sign:
+    name: sign (test-signing)
+    runs-on: ubuntu-latest
+    needs: [build]
+    permissions:
+      contents: read
+      actions: read   # SignPath reads the uploaded artifact through the GitHub API
+    steps:
+      - name: 'Sign: submit to SignPath'
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: '60b503e8-2444-4dbb-8ae0-979edb477e2a'
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Fallout' }}
+          signing-policy-slug: test-signing
+          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: output/portable
+      - name: 'Upload: Windows portable zips (signed)'
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-portable-signed
+          path: output/portable/*.zip
+          retention-days: 3
+          if-no-files-found: error
+
+  verify:
+    name: verify signature
+    runs-on: windows-latest
+    needs: [sign]
+    steps:
+      - uses: actions/checkout@v7
+      - name: 'Setup: .NET SDK'
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: 'Restore: dotnet tools'
+        run: dotnet tool restore
+      - name: 'Download: signed zips'
+        uses: actions/download-artifact@v8
+        with:
+          name: windows-portable-signed
+          path: output/portable
+      - name: 'Run: VerifyWindowsPortable'
+        run: dotnet fallout VerifyWindowsPortable --skip
+      # Checks that a signature is present, not that Windows trusts it.
+      # The test-signing certificate reports NotTrusted. That is expected.
+      - name: 'Verify: files are signed'
+        shell: pwsh
+        run: |
+          $failed = $false
+          foreach ($zip in Get-ChildItem output/portable/*.zip) {
+            $dir = Join-Path $env:RUNNER_TEMP $zip.BaseName
+            Expand-Archive $zip.FullName $dir -Force
+            foreach ($file in (Get-ChildItem $dir -Recurse -Include 'fallout.exe', 'Fallout.*.dll')) {
+              $sig = Get-AuthenticodeSignature $file.FullName
+              Write-Host "$($zip.Name)/$($file.Name): $($sig.Status)"
+              if ($sig.Status -eq 'NotSigned') { $failed = $true }
+            }
+          }
+          if ($failed) { throw 'Some files are not signed.' }
