@@ -6,7 +6,9 @@
       </pe-file>
       <pe-file-set>
         <include path="Fallout.*.dll" />
-        <authenticode-sign />
+        <for-each>
+          <authenticode-sign />
+        </for-each>
       </pe-file-set>
     </zip-file>
     <zip-file path="fallout-win-arm64.zip">
@@ -15,7 +17,9 @@
       </pe-file>
       <pe-file-set>
         <include path="Fallout.*.dll" />
-        <authenticode-sign />
+        <for-each>
+          <authenticode-sign />
+        </for-each>
       </pe-file-set>
     </zip-file>
   </zip-file>

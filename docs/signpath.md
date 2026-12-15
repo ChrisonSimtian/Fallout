@@ -14,8 +14,8 @@ NuGet packages are not signed here. SignPath does not sign `.nupkg` files.
 ## Setup in SignPath
 
 - Trusted build system: `GitHub.com`, linked to the `Fallout` project.
-- CI user with an API token. The token is the org secret `SIGNPATH_API_TOKEN`, shared with this repo.
-- The CI user is a submitter on the `test-signing` and `release-signing` policies.
+- API token of a user who is a submitter on the signing policy. The token is the org secret `SIGNPATH_API_TOKEN`, shared with this repo.
+- That user is a submitter on `test-signing`, and later on `release-signing`.
 - Artifact configuration on the project, set as the default. Use the XML file below.
 
 ## Artifact configuration
@@ -36,6 +36,6 @@ File: [`.signpath/artifact-configuration.xml`](../.signpath/artifact-configurati
 The `test-signing` certificate is not trusted by Windows. Do not ship it in a GA release.
 
 Before the first GA tag:
-1. Make `release-signing` valid in SignPath. It is marked INVALID at the time of writing.
+1. Make `release-signing` valid in SignPath. It is INVALID because its release certificate is still `CSR PENDING`. It becomes valid when SignPath issues the certificate.
 2. Set the repo variable `SIGNPATH_SIGNING_POLICY` to `release-signing`.
 3. Approve the signing request in SignPath when it arrives. The workflow waits up to 10 minutes.
