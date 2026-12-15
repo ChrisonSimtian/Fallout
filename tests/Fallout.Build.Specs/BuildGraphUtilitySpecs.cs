@@ -3,8 +3,11 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Fallout.Build.Execution;
 using Fallout.Build.Execution.Extensions;
+using Fallout.Common;
 using Fallout.Common.Execution;
+using Fallout.Common.ValueInjection;
 using FluentAssertions;
 using Fallout.Testing;
 using Xunit;
@@ -72,7 +75,12 @@ public class BuildGraphUtilitySpecs
 
     [Fact]
     public void Sample_graph_matches_the_contract_snapshot()
-        => Snapshot.Verify(BuildGraphUtility.GetJsonString(SampleGraph(), SampleVersion), "json");
+        => Snapshot.Verify(
+            BuildGraphUtility.GetJsonString(
+                SampleGraph(),
+                SampleVersion,
+                ValueInjectionUtility.GetParameterMembers(typeof(ParameterSampleBuild), includeUnlisted: false)),
+            "json");
 
     [Fact]
     public void Empty_graph_matches_the_contract_snapshot()
@@ -181,7 +189,7 @@ public class BuildGraphUtilitySpecs
         using var doc = JsonDocument.Parse(BuildGraphUtility.GetJsonString(SampleGraph(), SampleVersion));
 
         doc.RootElement.EnumerateObject().Select(x => x.Name)
-            .Should().Equal("version", "falloutVersion", "targets");
+            .Should().Equal("version", "falloutVersion", "targets", "parameters");
 
         var firstTarget = doc.RootElement.GetProperty("targets").EnumerateArray().First();
         firstTarget.EnumerateObject().Select(x => x.Name)
@@ -237,6 +245,96 @@ public class BuildGraphUtilitySpecs
         BuildGraphUtility.NormalizeVersion(input).Should().Be(expected);
     }
 
+    [Fact]
+    public void Parameters_are_projected_with_name_secret_description_and_declaring_type()
+    {
+        // Arrange
+        var members = ValueInjectionUtility.GetParameterMembers(typeof(ParameterSampleBuild), includeUnlisted: false);
+
+        // Act
+        var model = BuildGraphUtility.GetModel(SampleGraph(), SampleVersion, members);
+
+        // Assert
+        model.Parameters.Should().Equal(
+            new BuildGraphUtility.ParameterModel("configuration", false, "Build configuration", nameof(ParameterSampleBuild)),
+            new BuildGraphUtility.ParameterModel("nuget-api-key", true, "API key for NuGet", nameof(IPublishComponent)));
+    }
+
+    [Fact]
+    public void Unlisted_parameters_are_not_projected_when_the_caller_excludes_them()
+    {
+        // Arrange
+        var members = ValueInjectionUtility.GetParameterMembers(typeof(ParameterSampleBuild), includeUnlisted: false);
+
+        // Act
+        var model = BuildGraphUtility.GetModel(SampleGraph(), SampleVersion, members);
+
+        // Assert
+        model.Parameters.Select(x => x.Name).Should().NotContain("hidden-flag");
+    }
+
+    [Fact]
+    public void Redeclared_component_parameter_is_projected_once_from_the_most_specific_type()
+    {
+        // Arrange
+        var members = ValueInjectionUtility.GetParameterMembers(typeof(RedeclaringBuild), includeUnlisted: false);
+
+        // Act
+        var model = BuildGraphUtility.GetModel(SampleGraph(), SampleVersion, members);
+
+        // Assert
+        model.Parameters.Where(x => x.Name == "nuget-api-key").Should().ContainSingle()
+            .Which.DeclaredIn.Should().Be(nameof(RedeclaringBuild));
+    }
+
+    [Fact]
+    public void Parameters_are_ordered_by_name_ordinally()
+    {
+        // Arrange
+        var members = ValueInjectionUtility.GetParameterMembers(typeof(ParameterSampleBuild), includeUnlisted: false)
+            .Reverse().ToList();
+
+        // Act
+        var model = BuildGraphUtility.GetModel(SampleGraph(), SampleVersion, members);
+
+        // Assert
+        model.Parameters.Select(x => x.Name).Should().BeInAscendingOrder(System.StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public void Parameters_default_to_an_empty_array()
+    {
+        // Arrange
+        using var doc = JsonDocument.Parse(BuildGraphUtility.GetJsonString(SampleGraph(), SampleVersion));
+
+        // Act
+        var parameters = doc.RootElement.GetProperty("parameters");
+
+        // Assert
+        parameters.ValueKind.Should().Be(JsonValueKind.Array);
+        parameters.GetArrayLength().Should().Be(0);
+    }
+
+    [Fact]
+    public void Parameter_json_uses_camelCase_and_never_carries_a_value()
+    {
+        // Arrange
+        var members = ValueInjectionUtility.GetParameterMembers(typeof(ParameterSampleBuild), includeUnlisted: false);
+        using var doc = JsonDocument.Parse(BuildGraphUtility.GetJsonString(SampleGraph(), SampleVersion, members));
+
+        // Act
+        var first = doc.RootElement.GetProperty("parameters").EnumerateArray().First();
+
+        // Assert
+        first.EnumerateObject().Select(x => x.Name).Should().Equal("name", "secret", "description", "declaredIn");
+    }
+
+    [Fact]
+    public void Parameters_are_added_without_bumping_the_schema_version()
+    {
+        BuildGraphUtility.SchemaVersion.Should().Be(1);
+    }
+
     private static BuildGraphUtility.TargetModel ModelFor(string name)
         => BuildGraphUtility.GetModel(SampleGraph(), SampleVersion).Targets.Single(x => x.Name == name);
 
@@ -247,5 +345,26 @@ public class BuildGraphUtilitySpecs
     private class SampleBuild
     {
         public object Compile => null;
+    }
+
+    private interface IPublishComponent
+    {
+        [Parameter("API key for NuGet"), Secret]
+        string NuGetApiKey => null;
+    }
+
+    private class ParameterSampleBuild : IPublishComponent
+    {
+        [Parameter("Build configuration")]
+        public string Configuration { get; set; }
+
+        [Parameter("Not shown in help", List = false)]
+        public string HiddenFlag { get; set; }
+    }
+
+    private class RedeclaringBuild : IPublishComponent
+    {
+        [Parameter("API key for NuGet"), Secret]
+        public string NuGetApiKey { get; set; }
     }
 }

@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json;
+using Fallout.Common;
 using Fallout.Common.Execution;
 using Fallout.Common.Utilities;
 
@@ -10,7 +12,8 @@ namespace Fallout.Build.Execution.Extensions;
 /// <summary>
 /// Pure projection of the target graph into the <c>build-graph.json</c> shape consumed by editor
 /// tooling (the VS Code extension): schema version, the running Fallout version, and for each target
-/// its name, description, declaring type, the default/listed flags, and the four relation kinds.
+/// its name, description, declaring type, the default/listed flags, and the four relation kinds, plus
+/// the build's declared parameters (name, secret flag, description, declaring type).
 /// <para>
 /// This is the machine-readable contract the extension gates on — the JSON shape must stay stable.
 /// Any breaking change to it requires bumping <see cref="SchemaVersion"/>. The projection is kept
@@ -33,22 +36,31 @@ internal static class BuildGraphUtility
     /// <summary>Projects the targets into the serializable graph model.</summary>
     /// <param name="targets">The build's executable targets, in any order.</param>
     /// <param name="falloutVersion">The running Fallout version, or <c>null</c> for a local/dev build.</param>
+    /// <param name="parameters">
+    /// The build's declared <c>[Parameter]</c> members, as <c>--help</c> lists them. Omit for none.
+    /// </param>
     internal static BuildGraphModel GetModel(
         IReadOnlyCollection<ExecutableTarget> targets,
-        string falloutVersion)
+        string falloutVersion,
+        IReadOnlyCollection<MemberInfo> parameters = null)
         => new(
             SchemaVersion,
             falloutVersion,
             targets
                 .OrderBy(x => x.Name, StringComparer.Ordinal)
                 .Select(ToModel)
+                .ToList(),
+            (parameters ?? [])
+                .Select(ToModel)
+                .OrderBy(x => x.Name, StringComparer.Ordinal)
                 .ToList());
 
     /// <summary>Serializes the graph model to the exact JSON written into <c>build-graph.json</c>.</summary>
     internal static string GetJsonString(
         IReadOnlyCollection<ExecutableTarget> targets,
-        string falloutVersion)
-        => GetModel(targets, falloutVersion).ToJson(serializerOptions);
+        string falloutVersion,
+        IReadOnlyCollection<MemberInfo> parameters = null)
+        => GetModel(targets, falloutVersion, parameters).ToJson(serializerOptions);
 
     // Takes the informational version up to the build-metadata separator ('+'), so the pin aligns with
     // the running tool. Returns the input unchanged when there is no separator, and null only when the
@@ -63,6 +75,15 @@ internal static class BuildGraphUtility
         var plusIndex = informationalVersion.IndexOf('+');
         return plusIndex == -1 ? informationalVersion : informationalVersion[..plusIndex];
     }
+
+    // Name is the dashed CLI name (what the user types after "--"). Secret values are never emitted:
+    // the model carries only the flag, so editors can route the value to secure storage.
+    private static ParameterModel ToModel(MemberInfo parameter)
+        => new(
+            ParameterService.GetParameterDashedName(parameter),
+            parameter.HasCustomAttribute<SecretAttribute>(),
+            ParameterService.GetParameterDescription(parameter),
+            parameter.DeclaringType?.Name);
 
     private static TargetModel ToModel(ExecutableTarget target)
         => new(
@@ -104,7 +125,14 @@ internal static class BuildGraphUtility
     internal sealed record BuildGraphModel(
         int Version,
         string FalloutVersion,
-        IReadOnlyList<TargetModel> Targets);
+        IReadOnlyList<TargetModel> Targets,
+        IReadOnlyList<ParameterModel> Parameters);
+
+    internal sealed record ParameterModel(
+        string Name,
+        bool Secret,
+        string Description,
+        string DeclaredIn);
 
     internal sealed record TargetModel(
         string Name,

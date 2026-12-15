@@ -60,5 +60,19 @@
       "triggers": [],
       "status": "queued"
     }
+  ],
+  "parameters": [
+    {
+      "name": "configuration",
+      "secret": false,
+      "description": "Build configuration",
+      "declaredIn": "ParameterSampleBuild"
+    },
+    {
+      "name": "nuget-api-key",
+      "secret": true,
+      "description": "API key for NuGet",
+      "declaredIn": "IPublishComponent"
+    }
   ]
 }

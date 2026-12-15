@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using Fallout.Common.Execution;
+using Fallout.Common.ValueInjection;
 using Fallout.Common.IO;
 using Serilog;
 
@@ -24,6 +25,7 @@ internal class SerializeBuildGraphAttribute : BuildExtensionAttributeBase,
     private readonly object writeLock = new();
     private IReadOnlyCollection<ExecutableTarget> targets;
     private string falloutVersion;
+    private IReadOnlyCollection<MemberInfo> parameters;
 
     private AbsolutePath GraphFile => Build.TemporaryDirectory / GraphFileName;
 
@@ -33,6 +35,8 @@ internal class SerializeBuildGraphAttribute : BuildExtensionAttributeBase,
     {
         targets = executableTargets;
         falloutVersion = FindFalloutVersion();
+        // Same set as --help: listed parameters only, including those inherited from components.
+        parameters = ValueInjectionUtility.GetParameterMembers(Build.GetType(), includeUnlisted: false);
         WriteGraph();
     }
 
@@ -50,7 +54,7 @@ internal class SerializeBuildGraphAttribute : BuildExtensionAttributeBase,
     {
         try
         {
-            var json = BuildGraphUtility.GetJsonString(targets, falloutVersion);
+            var json = BuildGraphUtility.GetJsonString(targets, falloutVersion, parameters);
             lock (writeLock)
             {
                 GraphFile.WriteAllText(json);
