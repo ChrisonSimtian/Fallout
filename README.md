@@ -23,7 +23,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Open issues](https://img.shields.io/github/issues/Fallout-build/Fallout)](https://github.com/Fallout-build/Fallout/issues)
 [![Open PRs](https://img.shields.io/github/issues-pr/Fallout-build/Fallout)](https://github.com/Fallout-build/Fallout/pulls)
-[![GitHub Sponsors](https://img.shields.io/github/sponsors/ChrisonSimtian?label=sponsor&logo=githubsponsors&color=EA4AAA)](https://github.com/sponsors/ChrisonSimtian)
+[![GitHub Sponsors](https://img.shields.io/github/sponsors/Fallout-build?label=sponsor&logo=githubsponsors&color=EA4AAA)](https://github.com/sponsors/Fallout-build)
 
 ## Based on NUKE
 
