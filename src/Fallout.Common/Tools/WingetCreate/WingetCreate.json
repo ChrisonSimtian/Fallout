@@ -1,0 +1,295 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Fallout-build/Fallout/main/src/Fallout.Tooling.Generator/schema.json",
+  "references": [
+    "https://github.com/microsoft/winget-create"
+  ],
+  "name": "WingetCreate",
+  "officialUrl": "https://github.com/microsoft/winget-create",
+  "help": "The Windows Package Manager Manifest Creator (<c>wingetcreate</c>) generates and updates manifests for the <a href=\"https://github.com/microsoft/winget-pkgs\">winget-pkgs</a> repository and submits them as pull requests. Windows only.",
+  "pathExecutable": "wingetcreate",
+  "tasks": [
+    {
+      "help": "Updates an existing manifest in the Windows Package Manager repo with new installer URLs and a new version, and optionally submits it as a pull request.",
+      "postfix": "Update",
+      "definiteArgument": "update",
+      "officialUrl": "https://github.com/microsoft/winget-create/blob/main/doc/update.md",
+      "settingsClass": {
+        "properties": [
+          {
+            "name": "PackageIdentifier",
+            "type": "string",
+            "format": "{value}",
+            "help": "Package identifier used to look up the existing manifest. The id is case-sensitive.",
+            "position": 1
+          },
+          {
+            "name": "Version",
+            "type": "string",
+            "format": "--version {value}",
+            "help": "Version to be used when updating the package version field."
+          },
+          {
+            "name": "DisplayVersion",
+            "type": "string",
+            "format": "--display-version {value}",
+            "help": "Version to be used when updating the display version field."
+          },
+          {
+            "name": "Urls",
+            "type": "List<string>",
+            "format": "--urls {value}",
+            "separator": " ",
+            "help": "Installer URLs used to extract metadata. Append <c>|x64</c> or <c>|arm64</c> to override the detected architecture."
+          },
+          {
+            "name": "ReleaseNotesUrl",
+            "type": "string",
+            "format": "--release-notes-url {value}",
+            "help": "URL to be used when updating the release notes url field."
+          },
+          {
+            "name": "ReleaseDate",
+            "type": "string",
+            "format": "--release-date {value}",
+            "help": "Date to be used when updating the release date field. Format <c>YYYY-MM-DD</c>."
+          },
+          {
+            "name": "Output",
+            "type": "string",
+            "format": "--out {value}",
+            "help": "The output directory to store the generated manifests locally."
+          },
+          {
+            "name": "PullRequestTitle",
+            "type": "string",
+            "format": "--prtitle {value}",
+            "help": "The title of the pull request submitted to GitHub."
+          },
+          {
+            "name": "Submit",
+            "type": "bool",
+            "format": "--submit",
+            "help": "Submit the updated manifest as a pull request, using the provided token."
+          },
+          {
+            "name": "Replace",
+            "type": "bool",
+            "format": "--replace",
+            "help": "Replace an existing manifest from the Windows Package Manager repo."
+          },
+          {
+            "name": "Interactive",
+            "type": "bool",
+            "format": "--interactive",
+            "help": "Prompt for input."
+          },
+          {
+            "name": "Format",
+            "type": "string",
+            "format": "--format {value}",
+            "help": "Output format of the manifest. Default is <c>yaml</c>."
+          },
+          {
+            "name": "AllowUnsecureDownloads",
+            "type": "bool",
+            "format": "--allow-unsecure-downloads",
+            "help": "Allow unsecure downloads (HTTP) for this operation."
+          },
+          {
+            "name": "Token",
+            "type": "string",
+            "format": "--token {value}",
+            "secret": true,
+            "help": "GitHub personal access token used to submit to the Windows Package Manager repo. Prefer the <c>WINGET_CREATE_GITHUB_TOKEN</c> environment variable: this argument can end up in logs."
+          },
+          {
+            "name": "NoOpen",
+            "type": "bool",
+            "format": "--no-open",
+            "help": "Do not open the pull request in the browser after submitting."
+          }
+        ]
+      }
+    },
+    {
+      "help": "Creates a new manifest from installer URLs.",
+      "postfix": "New",
+      "definiteArgument": "new",
+      "officialUrl": "https://github.com/microsoft/winget-create/blob/main/doc/new.md",
+      "settingsClass": {
+        "properties": [
+          {
+            "name": "Urls",
+            "type": "List<string>",
+            "format": "{value}",
+            "separator": ",",
+            "help": "Installer URLs used to extract metadata.",
+            "position": 1
+          },
+          {
+            "name": "Output",
+            "type": "string",
+            "format": "--out {value}",
+            "help": "The output directory to store the generated manifests locally."
+          },
+          {
+            "name": "Format",
+            "type": "string",
+            "format": "--format {value}",
+            "help": "Output format of the manifest. Default is <c>yaml</c>."
+          },
+          {
+            "name": "AllowUnsecureDownloads",
+            "type": "bool",
+            "format": "--allow-unsecure-downloads",
+            "help": "Allow unsecure downloads (HTTP) for this operation."
+          },
+          {
+            "name": "Token",
+            "type": "string",
+            "format": "--token {value}",
+            "secret": true,
+            "help": "GitHub personal access token used to submit to the Windows Package Manager repo. Prefer the <c>WINGET_CREATE_GITHUB_TOKEN</c> environment variable: this argument can end up in logs."
+          },
+          {
+            "name": "NoOpen",
+            "type": "bool",
+            "format": "--no-open",
+            "help": "Do not open the pull request in the browser after submitting."
+          }
+        ]
+      }
+    },
+    {
+      "help": "Submits a local manifest to the Windows Package Manager repo.",
+      "postfix": "Submit",
+      "definiteArgument": "submit",
+      "officialUrl": "https://github.com/microsoft/winget-create/blob/main/doc/submit.md",
+      "settingsClass": {
+        "properties": [
+          {
+            "name": "Path",
+            "type": "string",
+            "format": "{value}",
+            "help": "Path to a manifest file or a directory containing the manifests.",
+            "position": 1
+          },
+          {
+            "name": "PullRequestTitle",
+            "type": "string",
+            "format": "--prtitle {value}",
+            "help": "The title of the pull request submitted to GitHub."
+          },
+          {
+            "name": "Replace",
+            "type": "bool",
+            "format": "--replace",
+            "help": "Replace an existing manifest from the Windows Package Manager repo."
+          },
+          {
+            "name": "Token",
+            "type": "string",
+            "format": "--token {value}",
+            "secret": true,
+            "help": "GitHub personal access token used to submit to the Windows Package Manager repo. Prefer the <c>WINGET_CREATE_GITHUB_TOKEN</c> environment variable: this argument can end up in logs."
+          },
+          {
+            "name": "NoOpen",
+            "type": "bool",
+            "format": "--no-open",
+            "help": "Do not open the pull request in the browser after submitting."
+          }
+        ]
+      }
+    },
+    {
+      "help": "Shows the manifests of an existing package in the Windows Package Manager repo.",
+      "postfix": "Show",
+      "definiteArgument": "show",
+      "officialUrl": "https://github.com/microsoft/winget-create/blob/main/doc/show.md",
+      "settingsClass": {
+        "properties": [
+          {
+            "name": "PackageIdentifier",
+            "type": "string",
+            "format": "{value}",
+            "help": "Package identifier used to look up the existing manifest. The id is case-sensitive.",
+            "position": 1
+          },
+          {
+            "name": "Version",
+            "type": "string",
+            "format": "--version {value}",
+            "help": "The version of the package to show the manifest for."
+          },
+          {
+            "name": "InstallerManifest",
+            "type": "bool",
+            "format": "--installer-manifest",
+            "help": "Display the installer manifest."
+          },
+          {
+            "name": "DefaultLocaleManifest",
+            "type": "bool",
+            "format": "--defaultlocale-manifest",
+            "help": "Display the default locale manifest."
+          },
+          {
+            "name": "LocaleManifests",
+            "type": "bool",
+            "format": "--locale-manifests",
+            "help": "Display all locale manifests."
+          },
+          {
+            "name": "VersionManifest",
+            "type": "bool",
+            "format": "--version-manifest",
+            "help": "Display the version manifest."
+          },
+          {
+            "name": "Format",
+            "type": "string",
+            "format": "--format {value}",
+            "help": "Output format of the manifest. Default is <c>yaml</c>."
+          },
+          {
+            "name": "Token",
+            "type": "string",
+            "format": "--token {value}",
+            "secret": true,
+            "help": "GitHub personal access token used to submit to the Windows Package Manager repo. Prefer the <c>WINGET_CREATE_GITHUB_TOKEN</c> environment variable: this argument can end up in logs."
+          }
+        ]
+      }
+    },
+    {
+      "help": "Stores or clears the GitHub token cached for submissions.",
+      "postfix": "Token",
+      "definiteArgument": "token",
+      "officialUrl": "https://github.com/microsoft/winget-create/blob/main/doc/token.md",
+      "settingsClass": {
+        "properties": [
+          {
+            "name": "Store",
+            "type": "bool",
+            "format": "--store",
+            "help": "Set the cached GitHub token. Uses <c>--token</c> if given, otherwise starts an OAuth flow."
+          },
+          {
+            "name": "Clear",
+            "type": "bool",
+            "format": "--clear",
+            "help": "Clear the cached GitHub token."
+          },
+          {
+            "name": "Token",
+            "type": "string",
+            "format": "--token {value}",
+            "secret": true,
+            "help": "GitHub personal access token used to submit to the Windows Package Manager repo. Prefer the <c>WINGET_CREATE_GITHUB_TOKEN</c> environment variable: this argument can end up in logs."
+          }
+        ]
+      }
+    }
+  ]
+}

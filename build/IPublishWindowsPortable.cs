@@ -18,6 +18,8 @@ interface IPublishWindowsPortable : IHasArtifacts, IHasConfiguration, IHasGitVer
     // One zip per architecture: fallout-<rid>.zip.
     IEnumerable<string> WindowsPortableRuntimes => new[] { "win-x64", "win-arm64" };
 
+    string WindowsPortableArchiveName(string runtime) => $"fallout-{runtime}.zip";
+
     AbsolutePath WindowsPortableDirectory => ArtifactsDirectory / "portable";
 
     // Framework-dependent: the user needs the .NET runtime. Not self-contained, to keep each zip small.
@@ -55,7 +57,7 @@ interface IPublishWindowsPortable : IHasArtifacts, IHasConfiguration, IHasGitVer
                 Assert.True(apphost.FileExists(), $"{apphost} was not produced");
                 File.Move(apphost, publishDirectory / "fallout.exe");
 
-                var archive = WindowsPortableDirectory / $"fallout-{runtime}.zip";
+                var archive = WindowsPortableDirectory / WindowsPortableArchiveName(runtime);
                 publishDirectory.ZipTo(archive, filter: file =>
                     file.Extension is not (".pdb" or ".xml"));
                 Log.Information("Created {Archive}", archive);
@@ -71,7 +73,7 @@ interface IPublishWindowsPortable : IHasArtifacts, IHasConfiguration, IHasGitVer
         .OnlyWhenStatic(() => OperatingSystem.IsWindows())
         .Executes(() =>
         {
-            var archive = WindowsPortableDirectory / "fallout-win-x64.zip";
+            var archive = WindowsPortableDirectory / WindowsPortableArchiveName("win-x64");
             Assert.True(archive.FileExists(), $"{archive} not found. Run PublishWindowsPortable first.");
 
             var extracted = TemporaryDirectory / "portable-verify";

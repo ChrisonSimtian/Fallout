@@ -105,6 +105,7 @@ Production code lives under `src/`, tests under `tests/` — don't reintroduce a
 | Understanding the branching/versioning model in depth | [docs/branching-and-release.md](docs/branching-and-release.md), [ADR-0009](docs/adr/0009-gitflow-and-semver-reversion.md) |
 | Understanding the repo layout / engine internals | [docs/architecture.md](docs/architecture.md), [docs/engine-de-statification.md](docs/engine-de-statification.md) |
 | Consumer-facing NUKE → Fallout migration | [docs/Migration/from-nuke.md](docs/Migration/from-nuke.md) |
+| Publishing to winget (runbook, first submission, retry) | [docs/winget.md](docs/winget.md) |
 | Roadmap, milestones, open RFCs | [docs/roadmap.md](docs/roadmap.md) |
 | Adding/auditing a third-party dependency | [docs/dependencies.md](docs/dependencies.md) |
 | Repo jargon (shim, sentinel, canonical type, …) | `plain-english` skill (glossary section) |

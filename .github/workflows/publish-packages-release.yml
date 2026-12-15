@@ -23,6 +23,7 @@
 #       - publish-github-packages (all packages — Fallout.* + Nuke.*)
 #       - verify-windows-portable (smoke test of the Windows zip; gates the next job)
 #       - publish-github-releases (artifact bundling on the tag's GH Release)
+#       - publish-winget          (GA tags only; winget-pkgs pull request, after the release)
 #
 # Channel routing (ADR-0011):
 #   - nuget.org gets Fallout.* from a GA tag (10.5.0) or an -rc tag
@@ -89,6 +90,7 @@ jobs:
     if: always() && (needs.validate-ref.result == 'success' || needs.validate-ref.result == 'skipped')
     outputs:
       push-to-nugetorg: ${{ steps.route.outputs.push }}
+      push-to-winget: ${{ steps.route-winget.outputs.push }}
     steps:
       - name: 'Route: does this tag go to nuget.org?'
         id: route
@@ -100,6 +102,18 @@ jobs:
           else
             echo "push=false" >> "$GITHUB_OUTPUT"
             echo "Tag $TAG is neither GA nor -rc. Skipping nuget.org."
+          fi
+      - name: 'Route: does this tag go to winget?'
+        id: route-winget
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          # winget-pkgs takes stable versions only, so no -rc.
+          if [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "push=true" >> "$GITHUB_OUTPUT"
+            echo "Tag $TAG goes to winget."
+          else
+            echo "push=false" >> "$GITHUB_OUTPUT"
+            echo "Tag $TAG is not GA. Skipping winget."
           fi
       - uses: actions/checkout@v7
         with:
@@ -346,3 +360,45 @@ jobs:
               --generate-notes \
               "${assets[@]}"
           fi
+
+  # Opens a pull request against microsoft/winget-pkgs for GA tags only (winget takes stable
+  # versions). Runs after the GitHub Release exists, because the manifest points at the zips
+  # attached to it. The Fallout target PublishWinget wraps wingetcreate, which is Windows-only.
+  # The package must already exist in winget-pkgs: see docs/winget.md for the first submission.
+  publish-winget:
+    name: publish → winget
+    runs-on: windows-latest
+    needs: [test-and-pack, publish-github-releases]
+    # See publish-nuget-org for why `always()` and the result checks are needed.
+    if: >-
+      always() && needs.test-and-pack.result == 'success'
+      && needs.publish-github-releases.result == 'success'
+      && needs.test-and-pack.outputs.push-to-winget == 'true'
+    environment:
+      name: winget-pkg
+      url: https://github.com/microsoft/winget-pkgs/pulls?q=Fallout.Fallout
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0           # GitVersion needs full history
+      - name: 'Setup: .NET SDK'
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: 'Restore: dotnet tools'
+        run: dotnet tool restore
+      - name: 'Install: wingetcreate'
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'wingetcreate'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile (Join-Path $dir 'wingetcreate.exe')
+          $dir | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: 'Run: PublishWinget'
+        run: dotnet fallout PublishWinget --skip
+        env:
+          ReleaseTag: ${{ inputs.tag || github.ref_name }}
+          WingetToken: ${{ secrets.WINGET_PAT }}
