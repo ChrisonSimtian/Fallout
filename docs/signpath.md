@@ -16,36 +16,13 @@ NuGet packages are not signed here. SignPath does not sign `.nupkg` files.
 - Trusted build system: `GitHub.com`, linked to the `Fallout` project.
 - CI user with an API token. The token is the org secret `SIGNPATH_API_TOKEN`, shared with this repo.
 - The CI user is a submitter on the `test-signing` and `release-signing` policies.
-- Artifact configuration on the project, set as the default. Use the XML below.
+- Artifact configuration on the project, set as the default. Use the XML file below.
 
 ## Artifact configuration
 
 The uploaded artifact is a zip that holds the two release zips. The configuration signs only our own files, not third-party DLLs.
 
-```xml
-<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
-  <zip-file>
-    <zip-file path="fallout-win-x64.zip">
-      <pe-file path="fallout.exe">
-        <authenticode-sign />
-      </pe-file>
-      <pe-file-set>
-        <include path="Fallout.*.dll" />
-        <authenticode-sign />
-      </pe-file-set>
-    </zip-file>
-    <zip-file path="fallout-win-arm64.zip">
-      <pe-file path="fallout.exe">
-        <authenticode-sign />
-      </pe-file>
-      <pe-file-set>
-        <include path="Fallout.*.dll" />
-        <authenticode-sign />
-      </pe-file-set>
-    </zip-file>
-  </zip-file>
-</artifact-configuration>
-```
+File: [`.signpath/artifact-configuration.xml`](../.signpath/artifact-configuration.xml). SignPath does not read it from the repo. Paste it into the project's artifact configuration by hand when it changes.
 
 ## Repo variables
 

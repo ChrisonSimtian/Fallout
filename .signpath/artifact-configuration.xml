@@ -1,0 +1,22 @@
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <zip-file path="fallout-win-x64.zip">
+      <pe-file path="fallout.exe">
+        <authenticode-sign />
+      </pe-file>
+      <pe-file-set>
+        <include path="Fallout.*.dll" />
+        <authenticode-sign />
+      </pe-file-set>
+    </zip-file>
+    <zip-file path="fallout-win-arm64.zip">
+      <pe-file path="fallout.exe">
+        <authenticode-sign />
+      </pe-file>
+      <pe-file-set>
+        <include path="Fallout.*.dll" />
+        <authenticode-sign />
+      </pe-file-set>
+    </zip-file>
+  </zip-file>
+</artifact-configuration>
