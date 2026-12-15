@@ -23,11 +23,11 @@ public partial class MinVerTasks : ToolTasks, IRequireNuGetPackage
 {
     public static string MinVerPath { get => new MinVerTasks().GetToolPathInternal(); set => new MinVerTasks().SetToolPath(value); }
     public const string PackageId = "minver-cli";
-    public const string PackageExecutable = "minver-cli.dll";
+    public const string PackageExecutable = "minver.dll";
     /// <summary><p>Minimalistic versioning using Git tags.</p><p>For more details, visit the <a href="https://github.com/adamralph/minver">official website</a>.</p></summary>
     public static IReadOnlyCollection<Output> MinVer(ArgumentStringHandler arguments, string workingDirectory = null, IReadOnlyDictionary<string, string> environmentVariables = null, int? timeout = null, bool? logOutput = null, bool? logInvocation = null, Action<OutputType, string> logger = null, Func<IProcess, object> exitHandler = null) => new MinVerTasks().Run(arguments, workingDirectory, environmentVariables, timeout, logOutput, logInvocation, logger, exitHandler);
     /// <summary><p>Minimalistic versioning using Git tags.</p><p>For more details, visit the <a href="https://github.com/adamralph/minver">official website</a>.</p></summary>
-    /// <remarks><p>This is a <a href="https://github.com/Fallout-build/Fallout">CLI wrapper with fluent API</a> that allows to modify the following arguments:</p><ul><li><c>--auto-increment</c> via <see cref="MinVerSettings.AutoIncrement"/></li><li><c>--build-metadata</c> via <see cref="MinVerSettings.BuildMetadata"/></li><li><c>--default-pre-release-identifiers</c> via <see cref="MinVerSettings.DefaultPreReleaseIdentifiers"/></li><li><c>--minimum-major-minor</c> via <see cref="MinVerSettings.MinimumMajorMinor"/></li><li><c>--tag-prefix</c> via <see cref="MinVerSettings.TagPrefix"/></li><li><c>--verbosity</c> via <see cref="MinVerSettings.Verbosity"/></li></ul></remarks>
+    /// <remarks><p>This is a <a href="https://github.com/Fallout-build/Fallout">CLI wrapper with fluent API</a> that allows to modify the following arguments:</p><ul><li><c>--auto-increment</c> via <see cref="MinVerSettings.AutoIncrement"/></li><li><c>--build-metadata</c> via <see cref="MinVerSettings.BuildMetadata"/></li><li><c>--default-pre-release-identifiers</c> via <see cref="MinVerSettings.DefaultPreReleaseIdentifiers"/></li><li><c>--ignore-height</c> via <see cref="MinVerSettings.IgnoreHeight"/></li><li><c>--minimum-major-minor</c> via <see cref="MinVerSettings.MinimumMajorMinor"/></li><li><c>--tag-prefix</c> via <see cref="MinVerSettings.TagPrefix"/></li><li><c>--verbosity</c> via <see cref="MinVerSettings.Verbosity"/></li></ul></remarks>
     public static (MinVer Result, IReadOnlyCollection<Output> Output) MinVer(MinVerSettings options = null) => new MinVerTasks().Run<MinVerSettings, MinVer>(options);
     /// <inheritdoc cref="MinVerTasks.MinVer(Fallout.Common.Tools.MinVer.MinVerSettings)"/>
     public static (MinVer Result, IReadOnlyCollection<Output> Output) MinVer(Configure<MinVerSettings> configurator) => new MinVerTasks().Run<MinVerSettings, MinVer>(configurator.Invoke(new MinVerSettings()));
@@ -46,6 +46,8 @@ public partial class MinVerSettings : ToolOptions, IToolOptionsWithFramework
     [Argument(Format = "--build-metadata {value}")] public string BuildMetadata => Get<string>(() => BuildMetadata);
     /// <summary></summary>
     [Argument(Format = "--default-pre-release-identifiers {value}")] public string DefaultPreReleaseIdentifiers => Get<string>(() => DefaultPreReleaseIdentifiers);
+    /// <summary></summary>
+    [Argument(Format = "--ignore-height")] public bool? IgnoreHeight => Get<bool?>(() => IgnoreHeight);
     /// <summary></summary>
     [Argument(Format = "--minimum-major-minor {value}")] public string MinimumMajorMinor => Get<string>(() => MinimumMajorMinor);
     /// <summary></summary>
@@ -82,6 +84,23 @@ public static partial class MinVerSettingsExtensions
     /// <inheritdoc cref="MinVerSettings.DefaultPreReleaseIdentifiers"/>
     [Builder(Type = typeof(MinVerSettings), Property = nameof(MinVerSettings.DefaultPreReleaseIdentifiers))]
     public static T ResetDefaultPreReleaseIdentifiers<T>(this T o) where T : MinVerSettings => o.Modify(b => b.Remove(() => o.DefaultPreReleaseIdentifiers));
+    #endregion
+    #region IgnoreHeight
+    /// <inheritdoc cref="MinVerSettings.IgnoreHeight"/>
+    [Builder(Type = typeof(MinVerSettings), Property = nameof(MinVerSettings.IgnoreHeight))]
+    public static T SetIgnoreHeight<T>(this T o, bool? v) where T : MinVerSettings => o.Modify(b => b.Set(() => o.IgnoreHeight, v));
+    /// <inheritdoc cref="MinVerSettings.IgnoreHeight"/>
+    [Builder(Type = typeof(MinVerSettings), Property = nameof(MinVerSettings.IgnoreHeight))]
+    public static T ResetIgnoreHeight<T>(this T o) where T : MinVerSettings => o.Modify(b => b.Remove(() => o.IgnoreHeight));
+    /// <inheritdoc cref="MinVerSettings.IgnoreHeight"/>
+    [Builder(Type = typeof(MinVerSettings), Property = nameof(MinVerSettings.IgnoreHeight))]
+    public static T EnableIgnoreHeight<T>(this T o) where T : MinVerSettings => o.Modify(b => b.Set(() => o.IgnoreHeight, true));
+    /// <inheritdoc cref="MinVerSettings.IgnoreHeight"/>
+    [Builder(Type = typeof(MinVerSettings), Property = nameof(MinVerSettings.IgnoreHeight))]
+    public static T DisableIgnoreHeight<T>(this T o) where T : MinVerSettings => o.Modify(b => b.Set(() => o.IgnoreHeight, false));
+    /// <inheritdoc cref="MinVerSettings.IgnoreHeight"/>
+    [Builder(Type = typeof(MinVerSettings), Property = nameof(MinVerSettings.IgnoreHeight))]
+    public static T ToggleIgnoreHeight<T>(this T o) where T : MinVerSettings => o.Modify(b => b.Set(() => o.IgnoreHeight, !o.IgnoreHeight));
     #endregion
     #region MinimumMajorMinor
     /// <inheritdoc cref="MinVerSettings.MinimumMajorMinor"/>
