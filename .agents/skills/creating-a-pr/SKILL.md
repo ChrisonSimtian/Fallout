@@ -1,6 +1,6 @@
 ---
 name: creating-a-pr
-description: Steps for opening a pull request in the Fallout repo — picking the right base branch, creating it as a draft, applying the target/vCurrent-or-vNext and changelog-category labels, and handling breaking changes. Trigger whenever you are about to run `gh pr create`, decide a branch/base, write commit messages, or write a PR/issue description.
+description: Steps for opening a pull request in the Fallout repo — picking the right base branch, creating it as a draft, applying the release/stable, release/next or release/hotfix label and the changelog-category label, and handling breaking changes. Trigger whenever you are about to run `gh pr create`, decide a branch/base, write commit messages, or write a PR/issue description.
 ---
 
 Follow this exactly when opening a PR. Don't skip the labelling — it's easy to
@@ -28,8 +28,10 @@ explicitly asked for ready-for-review. Never omit `--draft` by default.
 
 ## 2. Label at creation time, not as a follow-up
 
-- **`target/vCurrent`** (default) or **`target/vNext`** (breaking changes — see
-  below) — pass `--label target/vCurrent`.
+- **One release label** — pass it with `--label`:
+  - **`release/stable`** (default): targets the current release line. Merges into `develop`.
+  - **`release/next`**: breaking changes held for the next major (see below). Do not merge into `develop` unless you are cutting a major release.
+  - **`release/hotfix`**: a hotfix cut from `main` on a `hotfix/vX.Y.Z` branch.
 - **One changelog-category label** from [`.github/release.yml`](../../../.github/release.yml):
   `enhancement`, `bug`, `security`, `documentation`, `breaking-change`, or
   `skip-changelog` for housekeeping. Don't leave a PR uncategorized — it falls
@@ -42,7 +44,7 @@ footer, or a reviewer would reasonably flag it (renamed/removed public API,
 package ID change, on-disk format change, CI/CD shape change consumers depend
 on) — except changes to `[Experimental]` surface, which carries no guarantee.
 
-1. `--label target/vNext --label breaking-change` (use `breaking-change`
+1. `--label release/next --label breaking-change` (use `breaking-change`
    instead of `enhancement`/`bug` as the changelog category).
 2. Open the PR body with a `⚠️ Breaking change` callout: name the affected
    surface and the consumer-side impact in one sentence.
