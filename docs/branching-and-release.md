@@ -110,6 +110,8 @@ This follows the same steps as [cutting a release](#cutting-a-release) above, pl
 
 Once v11 ships, `10.x` consumers need a line that keeps getting security fixes without being forced onto v11. `support/v10` already exists for pre-`10.4` versions, so the last `10.x` minor (the one `main` was on right before the v11 merge) needs its own line — the exact branch name is a decision for when this actually happens, not something this doc pins down in advance.
 
+**The first v11 release is `11.1.0`, not `11.0.0`.** The `11.0.x` versions were used by the retired calendar-versioning line ([ADR-0004](adr/0004-calendar-versioning-and-dual-pace-channels.md)). Those tags have been deleted, but the version numbers are burned, so v11 skips `11.0` and starts at `11.1.0`.
+
 Consumers upgrading from `10.x` to v11 use `fallout-migrate` — the same tool that already handles the NUKE-to-Fallout move, extended to cover whatever v11 changes.
 
 ## Deprecating a `support/*` line
