@@ -265,21 +265,22 @@ jobs:
     needs: [test-and-pack]
     if: always() && needs.test-and-pack.result == 'success'
     steps:
-      - name: 'Setup: .NET runtime'
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: 'Setup: .NET SDK'
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.x'
+          global-json-file: global.json
+      - name: 'Restore: dotnet tools'
+        run: dotnet tool restore
       - name: 'Download: Windows portable zips'
         uses: actions/download-artifact@v8
         with:
           name: windows-portable
-          path: portable
-      - name: 'Run: fallout.exe --version'
-        shell: pwsh
-        run: |
-          Expand-Archive portable/fallout-win-x64.zip -DestinationPath fallout-x64
-          ./fallout-x64/fallout.exe --version
-          if ($LASTEXITCODE -ne 0) { throw "fallout.exe --version exited with $LASTEXITCODE" }
+          path: output/portable
+      - name: 'Run: VerifyWindowsPortable'
+        run: dotnet fallout VerifyWindowsPortable --skip
 
   # Bundled artifact distribution. Attaches all nupkgs, the Windows portable zips, plus the PackageGuard SBOM and HTML
   # risk report, to the GitHub Release for the tag. Idempotent: if the release already exists

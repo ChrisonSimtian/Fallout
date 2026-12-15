@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using Fallout.Common;
@@ -59,5 +60,28 @@ interface IPublishWindowsPortable : IHasArtifacts, IHasConfiguration, IHasGitVer
                     file.Extension is not (".pdb" or ".xml"));
                 Log.Information("Created {Archive}", archive);
             }
+        });
+
+    // Smoke test: unzip the x64 build and check that fallout.exe launches.
+    // Runs `:complete`, which exits 0 without a build project. Other commands (even --version) look for a build first.
+    // Runs against the zips already in WindowsPortableDirectory, so CI can test the exact files it will release.
+    Target VerifyWindowsPortable => _ => _
+        .Description("Unzip fallout-win-x64.zip and check that fallout.exe launches (Windows only)")
+        .After(PublishWindowsPortable)
+        .OnlyWhenStatic(() => OperatingSystem.IsWindows())
+        .Executes(() =>
+        {
+            var archive = WindowsPortableDirectory / "fallout-win-x64.zip";
+            Assert.True(archive.FileExists(), $"{archive} not found. Run PublishWindowsPortable first.");
+
+            var extracted = TemporaryDirectory / "portable-verify";
+            extracted.CreateOrCleanDirectory();
+            archive.UnZipTo(extracted);
+
+            // The CLI searches parent directories for a build, so run outside the repo.
+            var workingDirectory = (AbsolutePath) Path.GetTempPath();
+            var process = ProcessTasks.StartProcess(extracted / "fallout.exe", ":complete", workingDirectory);
+            process.AssertWaitForExit();
+            Assert.True(process.ExitCode == 0, $"fallout.exe :complete exited with {process.ExitCode}");
         });
 }

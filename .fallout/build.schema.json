@@ -46,7 +46,8 @@
         "UpdateContributors",
         "UpdateStargazers",
         "VerifyGeneratedTools",
-        "VerifyLlmsTxt"
+        "VerifyLlmsTxt",
+        "VerifyWindowsPortable"
       ]
     },
     "Verbosity": {
