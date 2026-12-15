@@ -151,7 +151,7 @@ internal sealed class SetupCommand : IFalloutCommand
 
         buildProjectFile.WriteAllLines(
             FillTemplate(
-                scaffolder.GetTemplate("_build.csproj"),
+                scaffolder.GetTemplate("_build.csproj.template"),
                 GetDictionary(
                     new
                     {
