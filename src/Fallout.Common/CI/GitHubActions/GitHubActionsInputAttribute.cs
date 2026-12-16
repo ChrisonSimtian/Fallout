@@ -10,7 +10,8 @@ namespace Fallout.Common.CI.GitHubActions;
 /// <para/>
 /// Scope with <see cref="Workflows"/>: empty applies the input to every dispatch workflow on the class;
 /// otherwise only to the named ones. Misconfiguration (e.g. <see cref="GitHubActionsInputType.Choice"/>
-/// without <see cref="Options"/>, a default outside the options, an unknown workflow name, a blank name)
+/// without <see cref="Options"/> or <see cref="OptionsFrom"/>, a default outside the options, an unknown workflow name,
+/// a blank name)
 /// fails generation loudly rather than emitting broken YAML.
 /// <para/>
 /// <see cref="Default"/> is emitted verbatim — for free-form <see cref="GitHubActionsInputType.String"/>

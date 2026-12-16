@@ -103,7 +103,7 @@ public class GitHubActionsDispatchInputSpecs
     }
 
     [Fact]
-    public void A_choice_enum_that_is_not_an_enum_is_rejected()
+    public void A_choice_options_type_that_is_not_an_enum_is_rejected()
     {
         // Arrange
         var input = new GitHubActionsInputAttribute("Category")
