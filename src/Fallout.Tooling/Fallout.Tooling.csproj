@@ -11,6 +11,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Fallout.Tooling.Specs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="NuGet.Packaging" />
     <PackageReference Include="Serilog" />
   </ItemGroup>

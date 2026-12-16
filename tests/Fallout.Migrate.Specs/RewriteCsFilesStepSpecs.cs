@@ -20,7 +20,7 @@ public class RewriteCsFilesStepSpecs : IDisposable
     public RewriteCsFilesStepSpecs()
     {
         tempDirectory = AbsolutePath.Temp("fallout-migrate-test");
-        context = new MigrationContext(tempDirectory, dryRun: false, TextWriter.Null);
+        context = new MigrationContext { RootDirectory = tempDirectory, DryRun = false, Log = TextWriter.Null };
     }
 
     public void Dispose()
@@ -124,7 +124,7 @@ public class RewriteCsFilesStepSpecs : IDisposable
         // Arrange
         AbsolutePath repository = tempDirectory / "bin" / "repo";
         (repository / "Build.cs").WriteAllText("using Nuke.Common;");
-        var repositoryContext = new MigrationContext(repository, dryRun: false, TextWriter.Null);
+        var repositoryContext = new MigrationContext { RootDirectory = repository, DryRun = false, Log = TextWriter.Null };
 
         // Act
         await new RewriteCsFilesStep().ExecuteAsync(repositoryContext, summary);

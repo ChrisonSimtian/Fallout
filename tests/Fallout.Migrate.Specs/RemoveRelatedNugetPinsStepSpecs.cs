@@ -177,8 +177,11 @@ public class RemoveRelatedNugetPinsStepSpecs : IDisposable
     }
 
     private MigrationContext CreateContext(string falloutVersion) =>
-        new(tempDirectory, dryRun: false, TextWriter.Null)
+        new()
         {
+            RootDirectory = tempDirectory,
+            DryRun = false,
+            Log = TextWriter.Null,
             FalloutVersion = falloutVersion
         };
 

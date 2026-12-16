@@ -33,7 +33,7 @@ public class MigrationFileOperationsSpecs : IDisposable
             path.CreateDirectory();
         }
 
-        var context = new MigrationContext(tempDirectory, dryRun: false, TextWriter.Null);
+        var context = new MigrationContext { RootDirectory = tempDirectory, DryRun = false, Log = TextWriter.Null };
         var summary = new Summary();
         bool rewriterCalled = false;
 
@@ -57,7 +57,7 @@ public class MigrationFileOperationsSpecs : IDisposable
         // Arrange
         AbsolutePath path = tempDirectory / "Version.props";
         path.WriteAllText("<Project />", eofLineBreak: false);
-        var context = new MigrationContext(tempDirectory, dryRun: false, TextWriter.Null);
+        var context = new MigrationContext { RootDirectory = tempDirectory, DryRun = false, Log = TextWriter.Null };
         var summary = new Summary();
         var failure = new IOException("rewrite failed");
 

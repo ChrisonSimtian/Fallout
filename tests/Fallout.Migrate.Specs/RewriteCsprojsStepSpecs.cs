@@ -21,8 +21,11 @@ public class RewriteCsprojsStepSpecs : IDisposable
     {
         tempDirectory = AbsolutePath.Temp("fallout-migrate-test");
         (tempDirectory / "build").CreateDirectory();
-        context = new MigrationContext(tempDirectory, dryRun: false, TextWriter.Null)
+        context = new MigrationContext
         {
+            RootDirectory = tempDirectory,
+            DryRun = false,
+            Log = TextWriter.Null,
             FalloutVersion = TestFalloutVersion
         };
     }

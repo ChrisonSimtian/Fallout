@@ -61,6 +61,12 @@ internal sealed class MigrateCommand : AsyncCommand<MigrateSettings>
             return 1;
         }
 
+        if (summary.Failure is not null)
+        {
+            Console.Error.WriteLine($"error: {summary.Failure}");
+            return 1;
+        }
+
         PrintSummary(summary, settings.DryRun);
         return 0;
     }

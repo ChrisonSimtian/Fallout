@@ -19,7 +19,7 @@ public class BumpDotNetVersionStepSpecs : IDisposable
     {
         // Arrange
         tempDirectory = AbsolutePath.Temp("fallout-bump-dotnet-version");
-        context = new MigrationContext(tempDirectory, dryRun: false, TextWriter.Null);
+        context = new MigrationContext { RootDirectory = tempDirectory, DryRun = false, Log = TextWriter.Null };
     }
 
     [Fact]

@@ -21,6 +21,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Fallout.Tooling is referenced for NuGetVersionResolver, which looks up the versions to pin.
+         Using the framework's own layer keeps this tool free of a third-party lookup package. -->
+    <ProjectReference Include="..\Fallout.Tooling\Fallout.Tooling.csproj" />
     <ProjectReference Include="..\Fallout.Utilities\Fallout.Utilities.csproj" />
   </ItemGroup>
 

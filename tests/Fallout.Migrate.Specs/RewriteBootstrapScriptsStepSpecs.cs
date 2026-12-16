@@ -18,7 +18,7 @@ public class RewriteBootstrapScriptsStepSpecs : IDisposable
     public RewriteBootstrapScriptsStepSpecs()
     {
         tempDirectory = AbsolutePath.Temp("fallout-migrate-test");
-        context = new MigrationContext(tempDirectory, dryRun: false, TextWriter.Null);
+        context = new MigrationContext { RootDirectory = tempDirectory, DryRun = false, Log = TextWriter.Null };
     }
 
     public void Dispose()

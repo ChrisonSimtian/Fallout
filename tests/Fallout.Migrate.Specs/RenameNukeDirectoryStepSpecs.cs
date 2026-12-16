@@ -42,7 +42,7 @@ public class RenameNukeDirectoryStepSpecs : IDisposable
     {
         // Arrange
         (tempDirectory / ".nuke" / "build.schema.json").WriteAllText(NukeSchema, eofLineBreak: false);
-        var context = new MigrationContext(tempDirectory, dryRun: false, TextWriter.Null);
+        var context = new MigrationContext { RootDirectory = tempDirectory, DryRun = false, Log = TextWriter.Null };
 
         // Act
         await new RenameNukeDirectoryStep().ExecuteAsync(context, summary);
@@ -61,7 +61,7 @@ public class RenameNukeDirectoryStepSpecs : IDisposable
     {
         // Arrange
         (tempDirectory / ".fallout" / "build.schema.json").WriteAllText(NukeSchema, eofLineBreak: false);
-        var context = new MigrationContext(tempDirectory, dryRun: false, TextWriter.Null);
+        var context = new MigrationContext { RootDirectory = tempDirectory, DryRun = false, Log = TextWriter.Null };
 
         // Act
         await new RenameNukeDirectoryStep().ExecuteAsync(context, summary);
@@ -78,7 +78,7 @@ public class RenameNukeDirectoryStepSpecs : IDisposable
         // Arrange
         (tempDirectory / ".nuke" / "build.schema.json").WriteAllText(NukeSchema, eofLineBreak: false);
         (tempDirectory / ".fallout" / "build.schema.json").WriteAllText(NukeSchema, eofLineBreak: false);
-        var context = new MigrationContext(tempDirectory, dryRun: false, TextWriter.Null);
+        var context = new MigrationContext { RootDirectory = tempDirectory, DryRun = false, Log = TextWriter.Null };
 
         // Act
         await new RenameNukeDirectoryStep().ExecuteAsync(context, summary);
@@ -96,7 +96,7 @@ public class RenameNukeDirectoryStepSpecs : IDisposable
     {
         // Arrange
         (tempDirectory / ".nuke" / "build.schema.json").WriteAllText(NukeSchema, eofLineBreak: false);
-        var context = new MigrationContext(tempDirectory, dryRun: true, TextWriter.Null);
+        var context = new MigrationContext { RootDirectory = tempDirectory, DryRun = true, Log = TextWriter.Null };
 
         // Act
         await new RenameNukeDirectoryStep().ExecuteAsync(context, summary);

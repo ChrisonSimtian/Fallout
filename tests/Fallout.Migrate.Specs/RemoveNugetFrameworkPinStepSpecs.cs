@@ -20,8 +20,11 @@ public class RemoveNugetFrameworkPinStepSpecs : IDisposable
     public RemoveNugetFrameworkPinStepSpecs()
     {
         tempDirectory = AbsolutePath.Temp("fallout-remove-nuget-framework-pin");
-        context = new MigrationContext(tempDirectory, dryRun: false, TextWriter.Null)
+        context = new MigrationContext
         {
+            RootDirectory = tempDirectory,
+            DryRun = false,
+            Log = TextWriter.Null,
             FalloutVersion = TestFalloutVersion
         };
     }

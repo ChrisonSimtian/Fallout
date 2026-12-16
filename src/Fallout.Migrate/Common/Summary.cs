@@ -23,6 +23,12 @@ internal sealed class Summary
     /// </summary>
     public bool Cancelled { get; set; }
 
+    /// <summary>
+    /// Set when a step cannot continue, with the reason. <see cref="Migration.RunAsync"/> stops executing
+    /// further steps once this is set, and the command exits with an error.
+    /// </summary>
+    public string Failure { get; set; }
+
     /// <summary>Human-readable warnings about conditions the migration could not resolve automatically.</summary>
     public List<string> Warnings { get; } = new();
 }

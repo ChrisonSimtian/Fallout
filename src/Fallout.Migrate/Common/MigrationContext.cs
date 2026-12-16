@@ -9,16 +9,16 @@ namespace Fallout.Migrate.Common;
 /// Holds no behavior itself; see <see cref="MigrationFileOperations"/> for the shared
 /// file-walking / rewrite-application helpers steps call into.
 /// </summary>
-internal sealed class MigrationContext(AbsolutePath rootDirectory, bool dryRun, TextWriter log)
+internal sealed class MigrationContext
 {
     /// <summary>The repository root being migrated.</summary>
-    public AbsolutePath RootDirectory { get; } = rootDirectory ?? throw new ArgumentNullException(nameof(rootDirectory));
+    public required AbsolutePath RootDirectory { get; init; }
 
     /// <summary>When <c>true</c>, steps must report intended changes without writing them.</summary>
-    public bool DryRun { get; } = dryRun;
+    public required bool DryRun { get; init; }
 
     /// <summary>The writer steps use to report progress.</summary>
-    public TextWriter Log { get; } = log ?? throw new ArgumentNullException(nameof(log));
+    public required TextWriter Log { get; init; }
 
     /// <summary>
     /// The Fallout version to pin in rewritten package references.
@@ -26,4 +26,16 @@ internal sealed class MigrationContext(AbsolutePath rootDirectory, bool dryRun, 
     /// subsequent steps read it.
     /// </summary>
     public string FalloutVersion { get; internal set; }
+
+    /// <summary>
+    /// The version to pin for the <c>fallout.globaltool</c> dotnet tool in a rewritten
+    /// <c>dotnet-tools.json</c>, or <c>null</c> when it could not be resolved.
+    /// </summary>
+    /// <remarks>
+    /// Tracked separately from <see cref="FalloutVersion"/> because the tool ships under its own
+    /// package id, which was introduced later and so has a different set of published versions (#575).
+    /// Set by <see cref="Fallout.Migrate.Steps.ResolveFalloutVersionStep"/>; read by
+    /// <see cref="Fallout.Migrate.Steps.RewriteToolManifestStep"/>.
+    /// </remarks>
+    public string ToolVersion { get; internal set; }
 }

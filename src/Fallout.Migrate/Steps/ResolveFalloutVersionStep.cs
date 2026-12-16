@@ -1,10 +1,9 @@
 using System;
 using System.Globalization;
-using System.IO;
-using System.Net.Http;
 using System.Reflection;
-using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
+using Fallout.Common.Tooling;
 using Fallout.Migrate.Common;
 using Spectre.Console;
 
@@ -19,8 +18,7 @@ namespace Fallout.Migrate.Steps;
 // set on AssemblyInformationalVersion) when NuGet can't be reached (offline, corporate proxy,
 // etc.) or has no matching-major stable release yet. For dev/local builds without a `+` in
 // InformationalVersion (i.e. no build-metadata suffix), falls back further to a
-// known-published floor so we never emit a bogus pin like Version="LOCAL". Inlined to keep
-// Fallout.Migrate dependency-free.
+// known-published floor so we never emit a bogus pin like Version="LOCAL".
 
 /// <summary>
 /// Resolves the Fallout version to pin and stores it on <see cref="MigrationContext.FalloutVersion"/>.
@@ -32,7 +30,7 @@ internal sealed class ResolveFalloutVersionStep : IMigrationStep
     /// <summary>
     /// The version to fall back to when the assembly carries no build-metadata suffix.
     /// </summary>
-    private const string Fallback = "10.3.49";
+    private const string Fallback = "10.5.0";
 
     /// <summary>
     /// The NuGet package whose latest stable version is used to pin migrated references.
@@ -40,12 +38,16 @@ internal sealed class ResolveFalloutVersionStep : IMigrationStep
     private const string PackageId = "fallout.common";
 
     /// <summary>
-    /// NuGet's flat-container index for <see cref="PackageId"/>: a JSON document listing every
-    /// published version (stable and prerelease), oldest first.
+    /// The dotnet-tool package id pinned in a migrated <c>dotnet-tools.json</c>. Resolved separately
+    /// from <see cref="PackageId"/>: the tool id was introduced later, so it has its own, much
+    /// shorter, set of published versions (#575).
     /// </summary>
-    private static readonly Uri flatContainerIndex = new($"https://api.nuget.org/v3-flatcontainer/{PackageId}/index.json");
+    private const string ToolPackageId = RewriteToolManifestStep.CurrentToolId;
 
-    private static readonly HttpClient httpClient = CreateHttpClient();
+    /// <summary>
+    /// How long a NuGet lookup may take before the migration treats NuGet as unreachable.
+    /// </summary>
+    private static readonly TimeSpan lookupTimeout = TimeSpan.FromSeconds(3);
 
     /// <inheritdoc />
     public async Task ExecuteAsync(MigrationContext context, Summary summary)
@@ -53,8 +55,8 @@ internal sealed class ResolveFalloutVersionStep : IMigrationStep
         string localVersion = ResolveFromAssembly();
         int localMajor = ExtractMajor(localVersion);
 
-        string nuGetVersion = await ResolveFromNuGetAsync(localMajor);
-        if (nuGetVersion != null)
+        string nuGetVersion = await FindLatestVersion(PackageId, localMajor, includePrereleases: false);
+        if (nuGetVersion is not null)
         {
             AnsiConsole.MarkupLineInterpolated(
                 $"[grey]Resolved Fallout version [bold]{nuGetVersion}[/] from NuGet (latest stable {localMajor}.x release).[/]");
@@ -68,6 +70,37 @@ internal sealed class ResolveFalloutVersionStep : IMigrationStep
 
             context.FalloutVersion = localVersion;
         }
+
+        context.ToolVersion = await ResolveToolVersion(localMajor);
+    }
+
+    /// <summary>
+    /// Resolves the version to pin for <see cref="ToolPackageId"/>, preferring the latest stable
+    /// release within <paramref name="major"/> and falling back to the latest prerelease when the id
+    /// has no stable release yet.
+    /// </summary>
+    /// <param name="major">The major version to restrict the lookup to.</param>
+    /// <returns>The version to pin, or <c>null</c> when NuGet could not be reached or has nothing for this major.</returns>
+    /// <remarks>
+    /// Resolves quietly. Warning about a prerelease pin, or failing because nothing resolved, is
+    /// <see cref="RewriteToolManifestStep"/>'s job — it is the only step that knows whether the repo
+    /// being migrated has a tool manifest for this to matter to.
+    /// </remarks>
+    private static async Task<string> ResolveToolVersion(int major)
+    {
+        return await FindLatestVersion(ToolPackageId, major, includePrereleases: false)
+               ?? await FindLatestVersion(ToolPackageId, major, includePrereleases: true);
+    }
+
+    /// <summary>
+    /// Looks up the latest version of <paramref name="packageId"/> within <paramref name="major"/>,
+    /// giving up after <see cref="lookupTimeout"/>.
+    /// </summary>
+    /// <returns>The version, or <c>null</c> when NuGet could not be reached or has no match.</returns>
+    private static async Task<string> FindLatestVersion(string packageId, int major, bool includePrereleases)
+    {
+        using CancellationTokenSource timeout = new(lookupTimeout);
+        return await NuGetVersionResolver.FindLatestVersion(packageId, major, includePrereleases, timeout.Token);
     }
 
     /// <summary>
@@ -107,77 +140,5 @@ internal sealed class ResolveFalloutVersionStep : IMigrationStep
         string majorSegment = dotIndex == -1 ? version : version[..dotIndex];
 
         return int.Parse(majorSegment, CultureInfo.InvariantCulture);
-    }
-
-    /// <summary>
-    /// Queries NuGet for the latest non-prerelease version of <see cref="PackageId"/> whose major
-    /// version matches <paramref name="major"/>.
-    /// </summary>
-    /// <param name="major">The major version (calendar year) to restrict the lookup to.</param>
-    /// <returns>The latest published stable version within <paramref name="major"/>, or <c>null</c>
-    /// if NuGet couldn't be reached or has no matching-major stable version.</returns>
-    private static async Task<string> ResolveFromNuGetAsync(int major)
-    {
-        try
-        {
-            using HttpResponseMessage response = await httpClient.GetAsync(flatContainerIndex);
-            if (!response.IsSuccessStatusCode)
-            {
-                return null;
-            }
-
-            using Stream stream = await response.Content.ReadAsStreamAsync();
-            using JsonDocument document = await JsonDocument.ParseAsync(stream);
-            if (!document.RootElement.TryGetProperty("versions", out JsonElement versions))
-            {
-                return null;
-            }
-
-            Version latest = null;
-            foreach (JsonElement element in versions.EnumerateArray())
-            {
-                string raw = element.GetString();
-
-                // Skip prerelease versions (e.g. "2026.1.0-preview.12+g1a2b3c") — only stable
-                // releases are pinned into migrated package references.
-                if (string.IsNullOrEmpty(raw) || raw.Contains('-'))
-                {
-                    continue;
-                }
-
-                if (Version.TryParse(raw, out Version parsed) && parsed.Major == major &&
-                    (latest is null || parsed > latest))
-                {
-                    latest = parsed;
-                }
-            }
-
-            return latest?.ToString();
-        }
-        catch (Exception ex)
-        {
-            // Best-effort: offline, proxy, DNS failure, malformed response, etc. all fall back
-            // to the running tool's own version above.
-            AnsiConsole.MarkupLineInterpolated($"[grey]NuGet lookup failed ({ex.Message}); falling back.[/]");
-            return null;
-        }
-    }
-
-    /// <summary>
-    /// Creates the <see cref="HttpClient"/> used for the NuGet flat-container lookup, identifying
-    /// this tool via a <c>User-Agent</c> header so NuGet.org doesn't treat the request as anonymous
-    /// script traffic.
-    /// </summary>
-    /// <returns>A configured <see cref="HttpClient"/>.</returns>
-    private static HttpClient CreateHttpClient()
-    {
-        HttpClient client = new()
-        {
-            Timeout = TimeSpan.FromSeconds(3)
-        };
-
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("fallout-migrate");
-
-        return client;
     }
 }
