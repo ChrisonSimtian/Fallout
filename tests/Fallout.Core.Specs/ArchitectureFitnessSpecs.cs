@@ -70,6 +70,14 @@ public class ArchitectureFitnessSpecs
     private static readonly string[] GrandfatheredNamespaces = ["Fallout.Common.Execution"];
 
     /// <summary>
+    /// Single types that predate this rule. <c>Retirement</c> is <c>public</c> and consumers use it
+    /// in <c>[Obsolete]</c> messages, so moving it out of <c>Fallout.Common</c> is a breaking change.
+    /// It is listed by type, not namespace, so the rest of <c>Fallout.Common</c> stays forbidden.
+    /// The list is frozen: shrink it, never grow it.
+    /// </summary>
+    private static readonly string[] GrandfatheredTypes = ["Fallout.Common.Retirement"];
+
+    /// <summary>
     /// Core is the innermost ring, so it must not declare a type under an outer layer's namespace.
     /// It owns <c>Fallout.Core.*</c> and nothing else. A type sitting in, say,
     /// <c>Fallout.Common</c> while shipping in <c>Fallout.Core.dll</c> inverts the onion in naming
@@ -79,7 +87,8 @@ public class ArchitectureFitnessSpecs
     public void Core_declares_no_type_in_an_outer_layer_namespace()
     {
         // Arrange
-        var coreTypes = CoreAssembly.GetTypes();
+        var coreTypes = CoreAssembly.GetTypes()
+            .Where(x => !GrandfatheredTypes.Contains(x.FullName));
 
         // Act
         var offenders = coreTypes
