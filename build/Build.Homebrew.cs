@@ -56,14 +56,40 @@ partial class Build
                 return;
             }
 
+            // Safe to re-run: reuse the branch and the open PR if an earlier run already made them.
             var branch = $"fallout-{ReleaseTag}";
-            var baseRef = await github.Git.Reference.Get(HomebrewTapOwner, HomebrewTapRepository, $"heads/{baseBranch}");
-            await github.Git.Reference.Create(HomebrewTapOwner, HomebrewTapRepository,
-                new NewReference($"refs/heads/{branch}", baseRef.Object.Sha));
-
             var message = $"Update fallout to {ReleaseTag}";
-            await github.Repository.Content.UpdateFile(HomebrewTapOwner, HomebrewTapRepository, HomebrewFormulaPath,
-                new UpdateFileRequest(message, updated, file.Sha, branch));
+            var fileSha = file.Sha;
+            try
+            {
+                await github.Git.Reference.Get(HomebrewTapOwner, HomebrewTapRepository, $"heads/{branch}");
+                var branchFile = (await github.Repository.Content.GetAllContentsByRef(
+                    HomebrewTapOwner, HomebrewTapRepository, HomebrewFormulaPath, branch))[0];
+                fileSha = branchFile.Sha;
+                Log.Information("Branch {Branch} already exists. Reusing it.", branch);
+            }
+            catch (NotFoundException)
+            {
+                var baseRef = await github.Git.Reference.Get(HomebrewTapOwner, HomebrewTapRepository, $"heads/{baseBranch}");
+                await github.Git.Reference.Create(HomebrewTapOwner, HomebrewTapRepository,
+                    new NewReference($"refs/heads/{branch}", baseRef.Object.Sha));
+            }
+
+            var branchContent = (await github.Repository.Content.GetAllContentsByRef(
+                HomebrewTapOwner, HomebrewTapRepository, HomebrewFormulaPath, branch))[0].Content;
+            if (branchContent != updated)
+            {
+                await github.Repository.Content.UpdateFile(HomebrewTapOwner, HomebrewTapRepository, HomebrewFormulaPath,
+                    new UpdateFileRequest(message, updated, fileSha, branch));
+            }
+
+            var existing = await github.PullRequest.GetAllForRepository(HomebrewTapOwner, HomebrewTapRepository,
+                new PullRequestRequest { State = ItemStateFilter.Open, Head = $"{HomebrewTapOwner}:{branch}" });
+            if (existing.Count > 0)
+            {
+                Log.Information("PR already open: {Url}", existing[0].HtmlUrl);
+                return;
+            }
 
             var pullRequest = await github.PullRequest.Create(HomebrewTapOwner, HomebrewTapRepository,
                 new NewPullRequest(message, branch, baseBranch)
