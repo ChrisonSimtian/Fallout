@@ -15,14 +15,23 @@ namespace Fallout.Migrate;
 /// <param name="rootDirectory">The repository root to migrate.</param>
 /// <param name="dryRun">When <c>true</c>, reports intended changes without writing them.</param>
 /// <param name="log">The writer steps use to report progress.</param>
-internal sealed class Migration(AbsolutePath rootDirectory, bool dryRun, TextWriter log)
+/// <param name="switchGlobalTool">
+/// When <c>true</c>, <see cref="SwitchGlobalToolStep"/> may change machine-wide tool installs.
+/// </param>
+internal sealed class Migration(
+    AbsolutePath rootDirectory,
+    bool dryRun,
+    TextWriter log,
+    bool switchGlobalTool = false)
 {
     /// <summary>
     /// The steps executed by <see cref="RunAsync"/>, in order. <see cref="ResolveFalloutVersionStep"/> must
     /// run first, since later steps read <see cref="MigrationContext.FalloutVersion"/> and
     /// <see cref="MigrationContext.ToolVersion"/> from it. <see cref="RewriteToolManifestStep"/> runs
     /// right after the confirmation, so it can stop the migration before any file is written when it
-    /// cannot resolve a tool version.
+    /// cannot resolve a tool version. <see cref="SwitchGlobalToolStep"/> runs later: the manifest
+    /// rewrite fixes the repo, the switch fixes the machine, and doing the repo first means an
+    /// interrupted run still leaves the committed state correct.
     /// </summary>
     private static readonly IReadOnlyList<IMigrationStep> steps =
     [
@@ -37,6 +46,7 @@ internal sealed class Migration(AbsolutePath rootDirectory, bool dryRun, TextWri
         new RewriteCsFilesStep(),
         new RewriteBootstrapScriptsStep(),
         new CleanupBootstrapScriptsStep(),
+        new SwitchGlobalToolStep(),
         new RenameNukeDirectoryStep()
     ];
 
@@ -53,7 +63,8 @@ internal sealed class Migration(AbsolutePath rootDirectory, bool dryRun, TextWri
         {
             RootDirectory = rootDirectory,
             DryRun = dryRun,
-            Log = log
+            Log = log,
+            SwitchGlobalTool = switchGlobalTool
         };
 
         foreach (IMigrationStep step in steps)

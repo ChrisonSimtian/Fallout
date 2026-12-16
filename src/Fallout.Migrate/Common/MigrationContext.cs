@@ -17,6 +17,16 @@ internal sealed class MigrationContext
     /// <summary>When <c>true</c>, steps must report intended changes without writing them.</summary>
     public required bool DryRun { get; init; }
 
+    /// <summary>
+    /// When <c>true</c>, <see cref="Fallout.Migrate.Steps.SwitchGlobalToolStep"/> may change which
+    /// tools are installed machine-wide.
+    /// </summary>
+    /// <remarks>
+    /// Off unless the user passed <c>--switch-global-tool</c>: migrating a repository must not install
+    /// or uninstall software by surprise, and the specs run the real pipeline with <c>dryRun: false</c>.
+    /// </remarks>
+    public bool SwitchGlobalTool { get; init; }
+
     /// <summary>The writer steps use to report progress.</summary>
     public required TextWriter Log { get; init; }
 
