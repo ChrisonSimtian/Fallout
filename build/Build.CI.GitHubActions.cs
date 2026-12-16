@@ -150,13 +150,25 @@ partial class Build : IConfigureGitHubActions
     {
         if (pipeline.WorkflowName == "security-scan")
         {
+            // Medium and low risk scores come mostly from repository activity metrics, not from
+            // known vulnerabilities. Uploading them opened one code-scanning alert per package
+            // version (139 at once). Only high risk and above is uploaded. The HTML report and
+            // the SBOM still list everything.
+            pipeline.Insert(GitHubActionsStepPosition.PostRun, new GitHubActionsCustomStep
+            {
+                Name = "Keep only high-risk results in the SARIF",
+                Run = new[]
+                {
+                    "jq '.runs[].results |= map(select(.ruleId != \"packageguard/risk-medium\" and .ruleId != \"packageguard/risk-low\"))' output/packageguard/risk-report.sarif > output/packageguard/risk-report.high.sarif",
+                },
+            });
             pipeline.Insert(GitHubActionsStepPosition.PostRun, new GitHubActionsCustomStep
             {
                 Name = "Upload risk-report SARIF to GitHub code scanning",
                 Uses = "github/codeql-action/upload-sarif@v4",
                 With = new Dictionary<string, string>
                 {
-                    ["sarif_file"] = "output/packageguard/risk-report.sarif",
+                    ["sarif_file"] = "output/packageguard/risk-report.high.sarif",
                 },
             });
         }

@@ -61,7 +61,9 @@ jobs:
         run: dotnet fallout PackageGuard
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: 'Keep only high-risk results in the SARIF'
+        run: jq '.runs[].results |= map(select(.ruleId != "packageguard/risk-medium" and .ruleId != "packageguard/risk-low"))' output/packageguard/risk-report.sarif > output/packageguard/risk-report.high.sarif
       - name: 'Upload risk-report SARIF to GitHub code scanning'
         uses: github/codeql-action/upload-sarif@v4
         with:
-          sarif_file: output/packageguard/risk-report.sarif
+          sarif_file: output/packageguard/risk-report.high.sarif
