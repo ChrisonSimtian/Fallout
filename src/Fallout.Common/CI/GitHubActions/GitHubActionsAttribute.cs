@@ -630,6 +630,11 @@ public class GitHubActionsAttribute : ConfigurationAttributeBase
     protected virtual ISet<string> DeclaredWorkflowNames
         => Build.GetType().GetCustomAttributes<GitHubActionsAttribute>().Select(x => x.IdPostfix).ToHashSet();
 
+    /// <summary>
+    /// Returns the inputs of this workflow's <c>workflow_dispatch</c> trigger, in output order:
+    /// the obsolete optional inputs, the obsolete required inputs, then the typed
+    /// <see cref="GitHubActionsInputAttribute"/> inputs that apply to this workflow.
+    /// </summary>
     private IEnumerable<GitHubActionsWorkflowDispatchInput> GetWorkflowDispatchInputs()
     {
         // legacy arrays first → untyped string inputs, preserving the existing ordering and output
@@ -653,8 +658,12 @@ public class GitHubActionsAttribute : ConfigurationAttributeBase
         }
 #pragma warning restore FALLOUTOBS001
 
-        foreach (var input in DeclaredInputs.Where(x => x.Workflows.Length == 0 ||
-                                                        x.Workflows.Select(NormalizeWorkflowName).Contains(name)))
+        // A typed input with an empty Workflows scope applies to every workflow. Otherwise it applies only to
+        // the workflows it names. The scope is normalized the same way as the workflow name.
+        var appliesToThisWorkflow = DeclaredInputs.Where(
+            x => x.Workflows.Length == 0 || x.Workflows.Select(NormalizeWorkflowName).Contains(name));
+
+        foreach (var input in appliesToThisWorkflow)
         {
             yield return new GitHubActionsWorkflowDispatchInput
             {
@@ -668,20 +677,39 @@ public class GitHubActionsAttribute : ConfigurationAttributeBase
         }
     }
 
-    // The one place options are resolved: the explicit list, or the names of the OptionsFrom enum in declaration order.
+    /// <summary>
+    /// Returns the choice options of <paramref name="input"/>: the explicit
+    /// <see cref="GitHubActionsInputAttribute.Options"/>, or the member names of the
+    /// <see cref="GitHubActionsInputAttribute.OptionsFrom"/> enum in source declaration order.
+    /// Both validation and the generated YAML call this method, so they always see the same list.
+    /// Throws when <c>OptionsFrom</c> is set together with <c>Options</c>, is not an enum,
+    /// or the input type is not <see cref="GitHubActionsInputType.Choice"/>.
+    /// </summary>
     private static string[] ResolveOptions(GitHubActionsInputAttribute input)
     {
-        if (input.OptionsFrom == null)
+        if (input.OptionsFrom is null)
             return input.Options;
 
-        Assert.True(input.Options.Length == 0,
-            $"'{input.Name}' sets both '{nameof(GitHubActionsInputAttribute.Options)}' and '{nameof(GitHubActionsInputAttribute.OptionsFrom)}'; use one");
-        Assert.True(input.OptionsFrom.IsEnum,
-            $"'{input.Name}' '{nameof(GitHubActionsInputAttribute.OptionsFrom)}' must be an enum, but '{input.OptionsFrom.Name}' is not");
-        Assert.True(input.Type == GitHubActionsInputType.Choice,
-            $"'{input.Name}' sets '{nameof(GitHubActionsInputAttribute.OptionsFrom)}' but its type is not '{nameof(GitHubActionsInputType.Choice)}'");
-        // Enum.GetNames sorts by value; field order follows the source declaration order.
-        return input.OptionsFrom.GetFields(BindingFlags.Public | BindingFlags.Static).Select(x => x.Name).ToArray();
+        Assert.True(
+            input.Options.Length == 0,
+            $"'{input.Name}' sets both '{nameof(GitHubActionsInputAttribute.Options)}' " +
+            $"and '{nameof(GitHubActionsInputAttribute.OptionsFrom)}'; use one");
+
+        Assert.True(
+            input.OptionsFrom.IsEnum,
+            $"'{input.Name}' '{nameof(GitHubActionsInputAttribute.OptionsFrom)}' " +
+            $"must be an enum, but '{input.OptionsFrom.Name}' is not");
+
+        Assert.True(
+            input.Type == GitHubActionsInputType.Choice,
+            $"'{input.Name}' sets '{nameof(GitHubActionsInputAttribute.OptionsFrom)}' " +
+            $"but its type is not '{nameof(GitHubActionsInputType.Choice)}'");
+
+        // Enum.GetNames sorts by value. The field order follows the source declaration order.
+        return input.OptionsFrom
+            .GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Select(x => x.Name)
+            .ToArray();
     }
 
     private void ValidateWorkflowDispatchInputs()
@@ -693,8 +721,10 @@ public class GitHubActionsAttribute : ConfigurationAttributeBase
             var options = ResolveOptions(input);
             if (input.Type == GitHubActionsInputType.Choice)
             {
-                Assert.True(options.Length > 0,
-                    $"'{input.Name}' is a choice input and requires non-empty '{nameof(GitHubActionsInputAttribute.Options)}' or '{nameof(GitHubActionsInputAttribute.OptionsFrom)}'");
+                Assert.True(
+                    options.Length > 0,
+                    $"'{input.Name}' is a choice input and requires non-empty " +
+                    $"'{nameof(GitHubActionsInputAttribute.Options)}' or '{nameof(GitHubActionsInputAttribute.OptionsFrom)}'");
             }
             else
             {

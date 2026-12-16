@@ -32,11 +32,19 @@ public class GitHubActionsInputAttribute : Attribute
 
     public string Default { get; set; }
 
+    /// <summary>
+    /// The choices of a <see cref="GitHubActionsInputType.Choice"/> input, in output order.
+    /// A <see cref="GitHubActionsInputType.Choice"/> input needs this or <see cref="OptionsFrom"/>.
+    /// Setting it on any other type, or together with <see cref="OptionsFrom"/>, fails generation.
+    /// </summary>
     public string[] Options { get; set; } = new string[0];
 
     /// <summary>
-    /// Takes the choice options from the names of this enum, in declaration order, so the list is declared once.
-    /// Requires <see cref="Type"/> = <see cref="GitHubActionsInputType.Choice"/>. Cannot be combined with <see cref="Options"/>.
+    /// Takes the choices from the member names of this enum, in source declaration order,
+    /// so the list is declared once. The enum values do not change the order.
+    /// Requires <see cref="Type"/> = <see cref="GitHubActionsInputType.Choice"/>.
+    /// Cannot be combined with <see cref="Options"/>. Generation fails when the type is not an enum
+    /// or the enum has no members. <see cref="Default"/> must then be one of the member names.
     /// </summary>
     public Type OptionsFrom { get; set; }
 

@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using Fallout.Common.CI.GitHubActions;
 using Fallout.Common.Execution;
@@ -22,6 +23,15 @@ public class GitHubActionsDispatchInputSpecs
 
         stream.Seek(offset: 0, SeekOrigin.Begin);
         return new StreamReader(stream).ReadToEnd();
+    }
+
+    private static string RenderInputs(params GitHubActionsInputAttribute[] inputs)
+    {
+        return Render(new TestGitHubActionsAttribute(GitHubActionsImage.UbuntuLatest)
+        {
+            InvokedTargets = new[] { nameof(ConfigurationGenerationSpecs.TestBuild.Test) },
+            Inputs = inputs
+        });
     }
 
     // Regression guard: the obsolete OnWorkflowDispatch*Inputs arrays and equivalent typed String inputs
@@ -66,33 +76,168 @@ public class GitHubActionsDispatchInputSpecs
         typed.Should().Be(legacy);
     }
 
-    // Options taken from an enum emit the same YAML as the same names typed out, in declaration order.
     [Fact]
-    public void Options_from_an_enum_emit_the_same_yaml_as_explicit_options()
+    public void An_enum_supplies_the_same_choice_yaml_as_the_same_names_typed_out()
     {
-        string RenderChoice(GitHubActionsInputAttribute input) => Render(new TestGitHubActionsAttribute(GitHubActionsImage.UbuntuLatest)
-                                                                          {
-                                                                              InvokedTargets = new[] { nameof(ConfigurationGenerationSpecs.TestBuild.Test) },
-                                                                              Inputs = new[] { input }
-                                                                          });
+        // Arrange
+        var typedOut = new GitHubActionsInputAttribute("Category")
+        {
+            Type = GitHubActionsInputType.Choice,
+            Options = new[] { "Write", "All", "ReadOnly" },
+            Default = "ReadOnly"
+        };
 
-        var explicitOptions = RenderChoice(new GitHubActionsInputAttribute("Category")
-                                           {
-                                               Type = GitHubActionsInputType.Choice,
-                                               Options = new[] { "Write", "All", "ReadOnly" },
-                                               Default = "ReadOnly"
-                                           });
-        var fromEnum = RenderChoice(new GitHubActionsInputAttribute("Category")
-                                    {
-                                        Type = GitHubActionsInputType.Choice,
-                                        OptionsFrom = typeof(Category),
-                                        Default = "ReadOnly"
-                                    });
+        var fromEnum = new GitHubActionsInputAttribute("Category")
+        {
+            Type = GitHubActionsInputType.Choice,
+            OptionsFrom = typeof(Category),
+            Default = "ReadOnly"
+        };
 
-        fromEnum.Should().Be(explicitOptions);
+        // Act
+        var typedOutYaml = RenderInputs(typedOut);
+        var fromEnumYaml = RenderInputs(fromEnum);
+
+        // Assert
+        fromEnumYaml.Should().Be(typedOutYaml);
+    }
+
+    [Fact]
+    public void A_choice_enum_that_is_not_an_enum_is_rejected()
+    {
+        // Arrange
+        var input = new GitHubActionsInputAttribute("Category")
+        {
+            Type = GitHubActionsInputType.Choice,
+            OptionsFrom = typeof(string)
+        };
+
+        // Act
+        var render = () => RenderInputs(input);
+
+        // Assert
+        render.Should().Throw<ArgumentException>().WithMessage("*'Category'*must be an enum*");
+    }
+
+    [Fact]
+    public void A_choice_enum_without_members_is_rejected()
+    {
+        // Arrange
+        var input = new GitHubActionsInputAttribute("Category")
+        {
+            Type = GitHubActionsInputType.Choice,
+            OptionsFrom = typeof(EmptyCategory)
+        };
+
+        // Act
+        var render = () => RenderInputs(input);
+
+        // Assert
+        render.Should().Throw<ArgumentException>().WithMessage("*'Category'*requires non-empty*");
+    }
+
+    [Fact]
+    public void A_nullable_enum_is_not_accepted_as_the_choice_enum()
+    {
+        // Arrange
+        var input = new GitHubActionsInputAttribute("Category")
+        {
+            Type = GitHubActionsInputType.Choice,
+            OptionsFrom = typeof(Category?)
+        };
+
+        // Act
+        var render = () => RenderInputs(input);
+
+        // Assert
+        render.Should().Throw<ArgumentException>().WithMessage("*'Category'*must be an enum*");
+    }
+
+    [Fact]
+    public void Typed_out_options_and_a_choice_enum_cannot_be_combined()
+    {
+        // Arrange
+        var input = new GitHubActionsInputAttribute("Category")
+        {
+            Type = GitHubActionsInputType.Choice,
+            Options = new[] { "All" },
+            OptionsFrom = typeof(Category)
+        };
+
+        // Act
+        var render = () => RenderInputs(input);
+
+        // Assert
+        render.Should().Throw<ArgumentException>().WithMessage("*'Category'*both*");
+    }
+
+    [Fact]
+    public void A_choice_enum_needs_the_choice_input_type()
+    {
+        // Arrange
+        var input = new GitHubActionsInputAttribute("Category")
+        {
+            Type = GitHubActionsInputType.String,
+            OptionsFrom = typeof(Category)
+        };
+
+        // Act
+        var render = () => RenderInputs(input);
+
+        // Assert
+        render.Should().Throw<ArgumentException>().WithMessage("*'Category'*not 'Choice'*");
+    }
+
+    [Theory]
+    [InlineData("Missing")]
+    [InlineData("readonly")]
+    public void A_default_must_match_an_enum_member_name_exactly(string defaultValue)
+    {
+        // Arrange
+        var input = new GitHubActionsInputAttribute("Category")
+        {
+            Type = GitHubActionsInputType.Choice,
+            OptionsFrom = typeof(Category),
+            Default = defaultValue
+        };
+
+        // Act
+        var render = () => RenderInputs(input);
+
+        // Assert
+        render.Should().Throw<ArgumentException>().WithMessage("*'Category'*not one of its options*");
+    }
+
+    [Fact]
+    public void A_bad_choice_enum_is_rejected_even_when_the_input_targets_another_workflow()
+    {
+        // Arrange
+        var attribute = new TestGitHubActionsAttribute(GitHubActionsImage.UbuntuLatest)
+        {
+            InvokedTargets = new[] { nameof(ConfigurationGenerationSpecs.TestBuild.Test) },
+            WorkflowNames = new[] { "test", "other" },
+            Inputs = new[]
+            {
+                new GitHubActionsInputAttribute("Plain"),
+                new GitHubActionsInputAttribute("Category")
+                {
+                    Type = GitHubActionsInputType.Choice,
+                    OptionsFrom = typeof(string),
+                    Workflows = new[] { "other" }
+                }
+            }
+        };
+
+        // Act
+        var render = () => Render(attribute);
+
+        // Assert
+        render.Should().Throw<ArgumentException>().WithMessage("*'Category'*must be an enum*");
     }
 
     private enum Category { Write = 2, All = 0, ReadOnly = 1 }
+
+    private enum EmptyCategory { }
 
     // Regression guard: a workflow name with spaces is normalized to underscores; an input scoped to the
     // same spelled name must still resolve (not silently drop, not throw "unknown workflow").
