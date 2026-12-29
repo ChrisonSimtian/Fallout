@@ -45,6 +45,7 @@
         "RunTargetInDockerImageTest",
         "Test",
         "UpdateContributors",
+        "UpdateHomebrewTap",
         "UpdateStargazers",
         "VerifyGeneratedTools",
         "VerifyLlmsTxt",
@@ -142,6 +143,10 @@
           ]
         },
         "GitHubReleaseGitHubToken": {
+          "type": "string",
+          "default": "Secrets must be entered via 'fallout :secrets [profile]'"
+        },
+        "HomebrewTapToken": {
           "type": "string",
           "default": "Secrets must be entered via 'fallout :secrets [profile]'"
         },

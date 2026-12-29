@@ -1,0 +1,37 @@
+# Manual re-bump of the Homebrew tap for one GA tag. The release workflow
+# (publish-packages-release.yml) does this automatically on every GA tag; use this to
+# bump a tag that was released before that job existed, or to retry after a failure.
+# It runs the UpdateHomebrewTap target from the branch you dispatch on (not the tag's
+# code), so old tags work. The tag must already be on nuget.org.
+name: homebrew-bump
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'GA tag to bump the tap to (e.g. 10.5.1)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  bump:
+    name: bump Homebrew tap
+    runs-on: ubuntu-latest
+    environment:
+      name: homebrew
+      url: https://github.com/Fallout-build/homebrew-fallout
+    steps:
+      - uses: actions/checkout@v7
+      - name: 'Setup: .NET SDK'
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: 'Restore: dotnet tools'
+        run: dotnet tool restore
+      - name: 'Run: UpdateHomebrewTap'
+        run: dotnet fallout UpdateHomebrewTap --skip
+        env:
+          ReleaseTag: ${{ inputs.tag }}
+          HomebrewTapToken: ${{ secrets.HOMEBREW_TAP_TOKEN }}

@@ -20,6 +20,7 @@
 #     re-runs after a transient publish-API failure.
 #   - validate-ref → test-and-pack → fan out to three publish jobs in parallel:
 #       - publish-nuget-org       (GA and -rc tags only)
+#       - publish-homebrew        (GA tags only; after nuget.org, PR to the tap)
 #       - publish-github-packages (all packages — Fallout.* + Nuke.*)
 #       - verify-windows-portable (smoke test of the Windows zip; gates the next job)
 #       - publish-github-releases (artifact bundling on the tag's GH Release)
@@ -225,6 +226,40 @@ jobs:
               --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" \
               --skip-duplicate
           done
+
+  # Homebrew tap bump (#496). GA tags only. The formula installs the nupkg from nuget.org,
+  # so this runs after publish-nuget-org. The logic lives in the UpdateHomebrewTap target
+  # (build/Build.Homebrew.cs): it hashes the file nuget.org serves and opens a PR in
+  # Fallout-build/homebrew-fallout. HOMEBREW_TAP_TOKEN is a fine-grained PAT (contents +
+  # pull requests on the tap), stored on the homebrew environment.
+  publish-homebrew:
+    name: publish → Homebrew tap
+    runs-on: ubuntu-latest
+    needs: [test-and-pack, publish-nuget-org]
+    if: >-
+      always() && needs.publish-nuget-org.result == 'success'
+      && needs.test-and-pack.outputs.push-to-nugetorg == 'true'
+      && !contains(inputs.tag || github.ref_name, '-')
+    permissions:
+      contents: read
+    environment:
+      name: homebrew
+      url: https://github.com/Fallout-build/homebrew-fallout
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: 'Setup: .NET SDK'
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: 'Restore: dotnet tools'
+        run: dotnet tool restore
+      - name: 'Run: UpdateHomebrewTap'
+        run: dotnet fallout UpdateHomebrewTap --skip
+        env:
+          ReleaseTag: ${{ inputs.tag || github.ref_name }}
+          HomebrewTapToken: ${{ secrets.HOMEBREW_TAP_TOKEN }}
 
   # Tier 2 — GitHub Packages. The default release channel. Pushes both
   # Fallout.* AND Nuke.* transition shims. The Nuke.* shim IDs are owned by the
