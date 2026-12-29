@@ -21,7 +21,7 @@
     <!-- Fallout.Common GitHubTasks + Fallout.Components ICreateGitHubRelease -->
     <PackageVersion Include="Octokit" Version="14.0.0" />
     <!-- Fallout.Utilities.Text.Yaml: SerializerBuilder / DeserializerBuilder -->
-    <PackageVersion Include="YamlDotNet" Version="16.3.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <!-- Build code calls Serilog.Log directly -->
     <PackageVersion Include="Serilog" Version="4.3.0" />
     <!-- NuGetVersion in Fallout.Tooling / Fallout.Common. Also bundled with the MSBuild tasks:
