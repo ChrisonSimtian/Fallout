@@ -32,6 +32,19 @@ namespace Fallout.Migrate;
 internal sealed class MigrateCommand : AsyncCommand<MigrateSettings>
 {
     /// <summary>
+    /// Rejects arguments after <c>--</c>. Spectre does not parse them, so <c>-- --dry-run</c> would migrate for real.
+    /// </summary>
+    /// <param name="context">The Spectre.Console.Cli command context, which holds the unparsed arguments.</param>
+    /// <param name="settings">The parsed <see cref="MigrateSettings"/> for this invocation.</param>
+    /// <returns>An error if there are unparsed arguments, otherwise success.</returns>
+    public override ValidationResult Validate(CommandContext context, MigrateSettings settings)
+    {
+        return context.Remaining.Raw.Count > 0
+            ? ValidationResult.Error($"Unexpected arguments after '--': {string.Join(" ", context.Remaining.Raw)}")
+            : ValidationResult.Success();
+    }
+
+    /// <summary>
     /// Resolves the repository root, runs the migration, and prints a summary.
     /// </summary>
     /// <param name="context">The Spectre.Console.Cli command context (unused).</param>
