@@ -11,6 +11,11 @@ namespace Fallout.Cli.Prompts;
 /// </summary>
 internal interface IConsolePrompts
 {
+    /// <summary>
+    /// <c>false</c> when nobody can answer a prompt, for example in CI or when the input is redirected.
+    /// </summary>
+    bool IsInteractive { get; }
+
     /// <summary>Renders a labelled, read-only input line (used to echo resolved setup choices).</summary>
     void ShowInput(string emoji, string title, string value);
 

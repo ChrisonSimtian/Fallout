@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
+using Fallout.Cli.AgentFiles;
 using Fallout.Cli.Prompts;
 using Fallout.Common;
 using Fallout.Common.Execution;
@@ -29,11 +30,13 @@ internal sealed class SetupCommand : IFalloutCommand
 
     private readonly IConsolePrompts prompts;
     private readonly IBuildScaffolder scaffolder;
+    private readonly AgentFilesInstaller agentFiles;
 
-    public SetupCommand(IConsolePrompts prompts, IBuildScaffolder scaffolder)
+    public SetupCommand(IConsolePrompts prompts, IBuildScaffolder scaffolder, AgentFilesInstaller agentFiles)
     {
         this.prompts = prompts;
         this.scaffolder = scaffolder;
+        this.agentFiles = agentFiles;
     }
 
     public string Name => "setup";
@@ -169,6 +172,8 @@ internal sealed class SetupCommand : IFalloutCommand
         (buildDirectory / "Configuration.cs").WriteAllLines(scaffolder.GetTemplate("Configuration.cs"));
 
         #endregion
+
+        agentFiles.OfferToAdd(rootDirectory, AgentFilesInstaller.IsRequested(args));
 
         prompts.ShowCompletion("Setup");
 

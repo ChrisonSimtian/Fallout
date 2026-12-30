@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Fallout.Build.Shared;
+using Fallout.Cli.AgentFiles;
 using Fallout.Cli.Commands;
 using Fallout.Cli.Commands.Navigation;
 using Fallout.Cli.Prompts;
@@ -48,6 +49,7 @@ internal class Program
         services.AddSingleton<IConfigurationReader, ConfigurationReader>();
         services.AddSingleton<IBuildScaffolder, BuildScaffolder>();
         services.AddSingleton<IPackageManager, PackageManager>();
+        services.AddSingleton<AgentFilesInstaller>();
         services.AddSingleton<CommandDispatcher>();
         RegisterCommands(services);
 

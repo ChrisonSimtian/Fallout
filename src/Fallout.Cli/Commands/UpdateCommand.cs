@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
+using Fallout.Cli.AgentFiles;
 using Fallout.Cli.Prompts;
 using Fallout.Common;
 using Fallout.Common.Execution;
@@ -23,12 +24,18 @@ internal sealed class UpdateCommand : IFalloutCommand
     private readonly IConsolePrompts prompts;
     private readonly IConfigurationReader configuration;
     private readonly IBuildScaffolder scaffolder;
+    private readonly AgentFilesInstaller agentFiles;
 
-    public UpdateCommand(IConsolePrompts prompts, IConfigurationReader configuration, IBuildScaffolder scaffolder)
+    public UpdateCommand(
+        IConsolePrompts prompts,
+        IConfigurationReader configuration,
+        IBuildScaffolder scaffolder,
+        AgentFilesInstaller agentFiles)
     {
         this.prompts = prompts;
         this.configuration = configuration;
         this.scaffolder = scaffolder;
+        this.agentFiles = agentFiles;
     }
 
     public string Name => "update";
@@ -40,6 +47,14 @@ internal sealed class UpdateCommand : IFalloutCommand
 
         rootDirectory.NotNull();
 
+        bool isAgentSkillRequested = AgentFilesInstaller.IsRequested(args);
+        if (isAgentSkillRequested && !prompts.IsInteractive)
+        {
+            // The other updates all need a confirmation, which nobody can give here.
+            agentFiles.Update(rootDirectory, isRequested: true);
+            return 0;
+        }
+
         if (buildScript != null)
         {
             prompts.ConfirmExecution("Update build scripts", () => UpdateBuildScripts(rootDirectory, buildScript));
@@ -48,6 +63,7 @@ internal sealed class UpdateCommand : IFalloutCommand
 
         prompts.ConfirmExecution("Update configuration file", () => UpdateConfigurationFile(rootDirectory));
         prompts.ConfirmExecution("Update global.json", () => UpdateGlobalJsonFile(rootDirectory));
+        agentFiles.Update(rootDirectory, isAgentSkillRequested);
 
         prompts.ShowCompletion("Updates");
 

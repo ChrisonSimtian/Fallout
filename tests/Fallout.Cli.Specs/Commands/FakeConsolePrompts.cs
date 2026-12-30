@@ -11,6 +11,12 @@ namespace Fallout.Cli.Specs.Commands;
 /// </summary>
 internal sealed class FakeConsolePrompts : IConsolePrompts
 {
+    /// <summary>Whether a user is there to answer prompts.</summary>
+    public bool IsInteractive { get; init; } = true;
+
+    /// <summary>Questions passed to <see cref="PromptForConfirmation"/>, in order.</summary>
+    public List<string> Questions { get; } = new();
+
     /// <summary>Answer returned by <see cref="PromptForConfirmation"/>.</summary>
     public bool ConfirmationResult { get; init; }
 
@@ -20,7 +26,12 @@ internal sealed class FakeConsolePrompts : IConsolePrompts
     /// <summary>Titles passed to <see cref="ShowCompletion"/>, in order.</summary>
     public List<string> Completions { get; } = new();
 
-    public bool PromptForConfirmation(string question) => ConfirmationResult;
+    public bool PromptForConfirmation(string question)
+    {
+        Questions.Add(question);
+        return ConfirmationResult;
+    }
+
     public void ShowInput(string emoji, string title, string value) { }
     public void ShowCompletion(string title) => Completions.Add(title);
     public void ClearPreviousLine() { }

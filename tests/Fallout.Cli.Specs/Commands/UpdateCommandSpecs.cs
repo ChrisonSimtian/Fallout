@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using Fallout.Cli.AgentFiles;
 using Fallout.Cli.Commands;
 using Fallout.Common.IO;
 using Fallout.Solutions;
@@ -13,7 +14,7 @@ public class UpdateCommandSpecs
 {
     [Fact]
     public void Command_is_named_update()
-        => new UpdateCommand(new FakeConsolePrompts(), new ConfigurationReader(), new BuildScaffolder()).Name.Should()
+        => CreateCommand(new FakeConsolePrompts()).Name.Should()
             .Be("update");
 
     [Fact]
@@ -62,7 +63,7 @@ public class UpdateCommandSpecs
         {
             // No build script and every confirmation declined → no update steps run, but the command
             // still completes cleanly.
-            (await new UpdateCommand(prompts, new ConfigurationReader(), new BuildScaffolder()).ExecuteAsync([], dir,
+            (await CreateCommand(prompts).ExecuteAsync([], dir,
                 buildScript: null)).Should().Be(0);
 
             prompts.Completions.Should().Contain("Updates");
@@ -72,4 +73,31 @@ public class UpdateCommandSpecs
             Directory.Delete(dir, recursive: true);
         }
     }
+
+    [Fact]
+    public async Task A_non_interactive_update_with_the_flag_only_writes_the_agent_files()
+    {
+        // Arrange
+        var directory = (AbsolutePath)Path.Combine(Path.GetTempPath(), "fallout-update-" + Guid.NewGuid().ToString("N"));
+        directory.CreateDirectory();
+        var prompts = new FakeConsolePrompts { IsInteractive = false, InvokeConfirmedActions = true };
+
+        try
+        {
+            // Act
+            var exitCode = await CreateCommand(prompts).ExecuteAsync(["--agent-skill"], directory, buildScript: null);
+
+            // Assert
+            exitCode.Should().Be(0);
+            directory.GlobFiles("**/*").Should().BeEquivalentTo(
+                [directory / "AGENTS.md", directory / ".agents" / "skills" / "fallout-build" / "SKILL.md"]);
+        }
+        finally
+        {
+            directory.DeleteDirectory();
+        }
+    }
+
+    private static UpdateCommand CreateCommand(FakeConsolePrompts prompts)
+        => new(prompts, new ConfigurationReader(), new BuildScaffolder(), new AgentFilesInstaller(prompts));
 }

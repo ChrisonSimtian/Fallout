@@ -207,6 +207,8 @@ public class CommandDispatcherSpecs
 
         public FakePrompts(bool confirm = false) => this.confirm = confirm;
 
+        public bool IsInteractive => true;
+
         public bool PromptForConfirmation(string question) => confirm;
 
         public void ShowInput(string emoji, string title, string value) { }

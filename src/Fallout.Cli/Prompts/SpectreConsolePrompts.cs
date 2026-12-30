@@ -13,6 +13,8 @@ namespace Fallout.Cli.Prompts;
 /// </summary>
 internal sealed class SpectreConsolePrompts : IConsolePrompts
 {
+    public bool IsInteractive => AnsiConsole.Profile.Capabilities.Interactive && !Console.IsInputRedirected;
+
     public void ShowInput(string emoji, string title, string value)
     {
         AnsiConsole.MarkupLine($":{emoji}:  {$"{title}:",-25} [turquoise2 bold]{value}[/]");

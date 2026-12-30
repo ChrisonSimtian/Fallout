@@ -54,6 +54,25 @@ The setup will create a number of files in your repository and – if you've cho
 The two thin bootstrappers (`build.ps1` and `build.sh`) provision the .NET SDK locally when it's not on `PATH`, then run `dotnet tool restore` and `dotnet fallout "$@"`. They're optional once you have a global `dotnet` install and have run `dotnet tool restore` at least once — but they're the safest way to run the build in CI and on a freshly-cloned machine. The `.config/dotnet-tools.json` manifest pins the exact `Fallout.GlobalTool` version your build expects.
 :::
 
+## AI Agent Support
+
+At the end, the setup asks if you want to add files that teach AI agents how to write and run a Fallout build:
+
+| File | Purpose |
+|:-----|:--------|
+| `.agents/skills/fallout-build/SKILL.md` | A skill: a Markdown instruction file that an agent loads when a task matches. |
+| `.claude/skills/fallout-build/SKILL.md` | The same skill for Claude Code. Only added when the repository has a `.claude` directory or a `CLAUDE.md` file. |
+| `AGENTS.md` | A short Fallout section between two marker comments. The rest of the file is not changed. |
+
+Pass `--agent-skill` to add the files without being asked. You can also add them to an existing build:
+
+```powershell
+# terminal-command
+fallout :update --agent-skill
+```
+
+`fallout :update` replaces the files with the ones from the installed version of the global tool. If you have edited a skill file, it asks before it overwrites your changes. When nobody can answer, for example in CI, `fallout :update --agent-skill` only writes these files, skips all other updates, and keeps edited skill files.
+
 ## Project Structure
 
 While you can enjoy writing most build-relevant logic inside your build console applications, there is still a large number of files involved in the general process of build automation. Fallout organizes these files in different folders as linked files in the build project for you:
