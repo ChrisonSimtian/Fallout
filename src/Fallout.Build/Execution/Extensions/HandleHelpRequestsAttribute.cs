@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using Fallout.Build.Execution;
+using Fallout.Build.Utilities;
 using Fallout.Common.Utilities;
 using Fallout.Common.ValueInjection;
 
@@ -56,6 +57,8 @@ internal class HandleHelpRequestsAttribute : BuildExtensionAttributeBase, IOnBui
         var parameters = ValueInjectionUtility.GetParameterMembers(Build.GetType(), includeUnlisted: false);
         var padRightParameter = Math.Max(parameters.Max(x => ParameterService.GetParameterDashedName(x).Length), val2: 16);
 
+        int bufferWidth = new SystemConsole().BufferWidth;
+
         List<string> SplitLines(string text)
         {
             var words = new Queue<string>(text.Split(' ').ToList());
@@ -67,7 +70,7 @@ internal class HandleHelpRequestsAttribute : BuildExtensionAttributeBase, IOnBui
             foreach (var word in words)
             {
                 var nextLength = padRightParameter + 6 + lines.Last().Length + word.Length;
-                if (nextLength >= Console.BufferWidth || nextLength > 90)
+                if (nextLength >= bufferWidth || nextLength > 90)
                 {
                     lines.Add(string.Empty);
                 }
