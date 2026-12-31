@@ -14,7 +14,7 @@ public class MinVerAttribute : ValueInjectionAttributeBase
 {
     public string Framework { get; set; }
 
-    public bool UpdateBuildNumber { get; set; } = true;
+    public bool UpdateBuildNumber { get; set; }
 
     public MinVerVersionPart AutoIncrement { get; set; }
 
