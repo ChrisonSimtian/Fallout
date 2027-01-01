@@ -8,7 +8,7 @@
   "help": "Minimalistic versioning using Git tags.",
   "nugetPackageId": "minver-cli",
   "nugetFramework": true,
-  "packageExecutable": "minver.dll",
+  "packageExecutable": "minver.dll|minver-cli.dll",
   "tasks": [
     {
       "returnType": "MinVer",
